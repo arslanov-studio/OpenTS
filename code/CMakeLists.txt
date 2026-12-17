@@ -24,6 +24,9 @@ file(GLOB_RECURSE OPENTS_RAW CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/*.hpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/*.rc"
 )
+if(OPENTS_EXPERIMENTAL_LINUX)
+    list(FILTER OPENTS_RAW EXCLUDE REGEX "\\.rc$")
+endif()
 
 #
 # ---------------------------------------------------------
@@ -51,7 +54,11 @@ endforeach()
 #
 message(STATUS "${PROJECT_NAME}: Creating '${PROJECT_NAME}' executable...")
 
-add_executable(OpenTS WIN32 ${OPENTS_SRC})
+if(OPENTS_EXPERIMENTAL_LINUX)
+    add_executable(OpenTS ${OPENTS_SRC})
+else()
+    add_executable(OpenTS WIN32 ${OPENTS_SRC})
+endif()
 target_compile_features(OpenTS PRIVATE cxx_std_20)
 
 #
@@ -124,6 +131,17 @@ set(OPENTS_COMPILE_OPTIONS
     >
 )
 
+if(OPENTS_EXPERIMENTAL_LINUX)
+    # -ffp-contract=off keeps single-precision results identical to the SSE2 builds, which the
+    # deterministic simulation depends on. The same list is applied to VQALib.
+    set(OPENTS_COMPILE_OPTIONS
+        -fno-strict-aliasing -fno-delete-null-pointer-checks -ffp-contract=off
+        -fms-extensions -fpermissive -w
+        $<$<COMPILE_LANGUAGE:CXX>:-fexceptions$<SEMICOLON>-frtti>
+        $<$<CONFIG:Debug>:-O0$<SEMICOLON>-g>
+        $<$<CONFIG:Release>:-O2$<SEMICOLON>-g1>
+    )
+endif()
 target_compile_options(OpenTS PRIVATE ${OPENTS_COMPILE_OPTIONS})
 
 #
@@ -144,6 +162,26 @@ target_include_directories(OpenTS PRIVATE
 # The generated build stamp has to exist before anything compiles.
 add_dependencies(OpenTS OpenTSBuildStamp)
 
+if(OPENTS_EXPERIMENTAL_LINUX)
+    # Windows reads the interface strings from Language.dll. Linux compiles the same strings
+    # into the executable from the resource script.
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    set(OPENTS_LANGUAGE_TABLE "${OPENTS_GENERATED_DIR}/language_strings.inc")
+    add_custom_command(
+        OUTPUT "${OPENTS_LANGUAGE_TABLE}"
+        COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/port/gen_language_table.py"
+                "${CMAKE_CURRENT_SOURCE_DIR}/language/language.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/language/language.rc"
+                "${OPENTS_LANGUAGE_TABLE}"
+        DEPENDS "${CMAKE_SOURCE_DIR}/tools/port/gen_language_table.py"
+                "${CMAKE_CURRENT_SOURCE_DIR}/language/language.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/language/language.rc"
+        VERBATIM
+    )
+    add_custom_target(OpenTSLanguageTable DEPENDS "${OPENTS_LANGUAGE_TABLE}")
+    add_dependencies(OpenTS OpenTSLanguageTable)
+endif()
+
 # bgfx's include paths and settings apply only to the two files that include it: the frame
 # renderer and the UI overlay renderer.
 set(OPENTS_BGFX_SOURCES
@@ -155,8 +193,10 @@ set_source_files_properties(${OPENTS_BGFX_SOURCES} PROPERTIES
         "${OPENTS_BGFX_DIR}/include;${OPENTS_BX_DIR}/include"
     COMPILE_DEFINITIONS
         "BX_CONFIG_DEBUG=$<IF:$<CONFIG:Debug>,1,$<BOOL:${BX_CONFIG_DEBUG}>>"
-    COMPILE_OPTIONS "/Zc:preprocessor"
 )
+if(NOT OPENTS_EXPERIMENTAL_LINUX)
+    set_source_files_properties(${OPENTS_BGFX_SOURCES} PROPERTIES COMPILE_OPTIONS "/Zc:preprocessor")
+endif()
 
 # The frame quad's shaders come from the imgui example and the overlay's from the debug
 # draw example. The imgui example directory also holds an imgui.h that would shadow Dear
@@ -183,11 +223,17 @@ set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/ui/rml/rmltexture.cpp" APPEND P
 )
 
 message(STATUS "${PROJECT_NAME}: Adding compilier definitions...")
-target_compile_definitions(OpenTS PRIVATE
-    WIN32
-    _WINDOWS
-    NOMINMAX
-)
+if(OPENTS_EXPERIMENTAL_LINUX)
+    target_compile_definitions(OpenTS PRIVATE OPENTS_LINUX)
+    target_include_directories(OpenTS BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/platform/linux")
+    target_compile_options(OpenTS PRIVATE -include "${CMAKE_CURRENT_SOURCE_DIR}/platform/linux/ms_compat.h")
+else()
+    target_compile_definitions(OpenTS PRIVATE
+        WIN32
+        _WINDOWS
+        NOMINMAX
+    )
+endif()
 
 #
 # ---------------------------------------------------------
@@ -219,15 +265,8 @@ target_link_libraries(OpenTS PRIVATE
     RmlUi::Core
     imgui
     SDL3::SDL3-static
-    comctl32
-    dbghelp
-    iphlpapi
-    psapi
-    version
-    winmm
-    ws2_32
-    kernel32 user32 gdi32 winspool comdlg32 advapi32 shell32
-    odbc32 odbccp32
+    $<$<NOT:$<BOOL:${OPENTS_EXPERIMENTAL_LINUX}>>:comctl32 dbghelp iphlpapi psapi version winmm ws2_32 kernel32 user32 gdi32 winspool comdlg32 advapi32 shell32 odbc32 odbccp32>
+    $<$<BOOL:${OPENTS_EXPERIMENTAL_LINUX}>:pthread dl m>
 )
 
 if(MSVC)
@@ -320,4 +359,6 @@ set_property(GLOBAL PROPERTY VS_STARTUP_PROJECT OpenTS)
 set(NATVIS_FILE "${CMAKE_CURRENT_SOURCE_DIR}/sun.natvis")
 source_group("Natvis Files" FILES ${NATVIS_FILE})
 target_sources(OpenTS PRIVATE ${NATVIS_FILE})
-target_link_options(OpenTS PRIVATE "/NATVIS:${NATVIS_FILE}")
+if(MSVC)
+    target_link_options(OpenTS PRIVATE "/NATVIS:${NATVIS_FILE}")
+endif()

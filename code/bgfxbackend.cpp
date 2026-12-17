@@ -102,7 +102,11 @@ class BackendCallback : public bgfx::CallbackI
 		{
 			char message[1024];
 			vsnprintf(message, sizeof(message), format, argList);
+#ifdef OPENTS_LINUX
+			fputs(message, stderr);
+#else
 			OutputDebugString(message);
+#endif
 		}
 
 		virtual void profilerBegin(const char *, uint32_t, const char *, uint16_t) override {}

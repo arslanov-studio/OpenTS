@@ -17,6 +17,8 @@ option(OPENTS_OFFICIAL_BUILD "Build as an official release of the declared versi
 
 option(OPENTS_EXPERIMENTAL_CLANG_CL "Build with clang-cl using the MSVC ABI" OFF)
 
+option(OPENTS_EXPERIMENTAL_LINUX "Build for Linux with GCC or Clang (aarch64 handhelds, x86_64)" OFF)
+
 # Registers the tests that take over the desktop: they raise their own window, set the keyboard
 # state and move the pointer, and fail while another window holds the focus.
 option(OPENTS_DESKTOP_TESTS "Register the tests that need an otherwise idle desktop" OFF)
@@ -26,7 +28,11 @@ option(OPENTS_DESKTOP_TESTS "Register the tests that need an otherwise idle desk
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 
-if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
+if(OPENTS_EXPERIMENTAL_LINUX)
+    if(NOT UNIX OR APPLE)
+        message(FATAL_ERROR "OPENTS_EXPERIMENTAL_LINUX requires a Linux host or sysroot.")
+    endif()
+elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
    AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
     if(NOT OPENTS_EXPERIMENTAL_CLANG_CL)
         message(FATAL_ERROR
@@ -53,7 +59,9 @@ if(NOT OPENTS_ARCH)
     set(OPENTS_ARCH "unknown")
 endif()
 
-enable_language(RC)
+if(NOT OPENTS_EXPERIMENTAL_LINUX)
+    enable_language(RC)
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -106,7 +114,9 @@ add_custom_target(OpenTSBuildStamp ALL
 
 add_subdirectory(thirdparty)
 add_subdirectory(code)
-add_subdirectory(code/language)
+if(NOT OPENTS_EXPERIMENTAL_LINUX)
+    add_subdirectory(code/language)
+endif()
 
 enable_testing()
 add_subdirectory(tests)

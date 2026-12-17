@@ -308,6 +308,11 @@ static void RegisterClasses(void)
 /// argument the way a DOS program received it.</param>
 /// <param name="argv">Receives the argument array, which lasts as long as the process.</param>
 /// <returns>The number of arguments, which is never less than one.</returns>
+#ifdef OPENTS_LINUX
+static int Linux_Argc = 0;
+static char const ** Linux_Argv = nullptr;
+#endif
+
 static int Build_Arguments(char const * path_to_exe, char ** & argv)
 {
 	static std::vector<std::string> arguments;
@@ -317,6 +322,16 @@ static int Build_Arguments(char const * path_to_exe, char ** & argv)
 	pointers.clear();
 	arguments.push_back(path_to_exe);
 
+#ifdef OPENTS_LINUX
+	for (int index = 1; index < Linux_Argc; index++) {
+		arguments.push_back(Linux_Argv[index]);
+	}
+	for (std::string & argument : arguments) {
+		pointers.push_back(argument.data());
+	}
+	argv = pointers.data();
+	return((int)pointers.size());
+#else
 	int wide_count = 0;
 	LPWSTR * wide_argv = CommandLineToArgvW(GetCommandLineW(), &wide_count);
 
@@ -340,6 +355,7 @@ static int Build_Arguments(char const * path_to_exe, char ** & argv)
 
 	argv = pointers.data();
 	return((int)pointers.size());
+#endif
 }
 
 
@@ -350,6 +366,10 @@ static int Build_Arguments(char const * path_to_exe, char ** & argv)
 /// <returns>bool; Were the mutexes claimed? False means another copy is running.</returns>
 static bool Claim_Single_Instance(void)
 {
+#ifdef OPENTS_LINUX
+	return(true);
+#else
+
 	/*
 	 * Create a mutex with a unique name to TibSun in order to determine if
 	 * our app is already running.
@@ -421,6 +441,7 @@ static bool Claim_Single_Instance(void)
 	}
 
 	return(true);
+#endif
 }
 
 
@@ -453,7 +474,11 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 
 	ProgramInstance = instance;
 
+#ifdef OPENTS_LINUX
+	Debug_Init(Linux_Argc, Linux_Argv);
+#else
 	Debug_Init();
+#endif
 
 	// Handed over now because the exception path may not ask the logger for anything: the
 	// thread that crashed may be the one holding the logger's lock.
@@ -1078,3 +1103,12 @@ void Emergency_Exit(void)
 
 	Prog_End();
 }
+
+#ifdef OPENTS_LINUX
+int main(int argc, char ** argv)
+{
+	Linux_Argc = argc;
+	Linux_Argv = const_cast<char const **>(argv);
+	return(WinMain(nullptr, nullptr, nullptr, 0));
+}
+#endif

@@ -2,6 +2,12 @@
 #ifndef OPENTS_MUSL_FEATURES_H
 #define OPENTS_MUSL_FEATURES_H
 
+#if defined(__linux__)
+// This directory precedes the system include path, so glibc headers that include <features.h>
+// would otherwise stop here.
+#include_next <features.h>
+#endif
+
 #include "musl_names.h"
 
 #define hidden

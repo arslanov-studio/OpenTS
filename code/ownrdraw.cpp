@@ -93,6 +93,7 @@ std::string Build_Hotkey_String(KeyNumType key)
 }
 
 
+#ifndef OPENTS_LINUX
 struct EzFont {
 	char FaceName[128];
 	int DeciPtWidth;
@@ -296,6 +297,20 @@ int OD_Draw_Text(COLORREF color, HFONT font, Rect const & rect, const char * tex
 
 	return(text_size.cx);
 }
+#else
+
+// GDI text drawing does not exist on Linux; the UI draws its own text.
+HFONT WS_Get_Font(HDC, const char *, int, int, int)
+{
+	return(NULL);
+}
+
+int OD_Draw_Text(COLORREF, HFONT, Rect const &, const char *, int, int, int, Surface *)
+{
+	return(0);
+}
+
+#endif // OPENTS_LINUX
 
 
 /// <summary>
