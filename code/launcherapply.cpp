@@ -191,7 +191,7 @@ void Add_Human_Players(Launch::Game const & game, Launch::Machine const & machin
 				if (peer.Player != index) {
 					continue;
 				}
-				unsigned long ip = network.Tunnel ? 0 : inet_addr(peer.Address.c_str());
+				unsigned int ip = network.Tunnel ? 0 : inet_addr(peer.Address.c_str());
 				node->Address.Set_Address(ip, htons((unsigned short)peer.Port));
 			}
 		}

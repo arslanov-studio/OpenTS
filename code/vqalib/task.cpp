@@ -63,46 +63,46 @@
 #include "vqadebug.h"
 
 
-long VQA_ResetLastFrameNum(VQAHandle *vqa);
-void VQA_DispatchFrameChunks(VQAHandleP *vqap, long frame);
+int VQA_ResetLastFrameNum(VQAHandle *vqa);
+void VQA_DispatchFrameChunks(VQAHandleP *vqap, int frame);
 void VQA_ResetCache(VQAHandleP *vqap);
-long VQA_Configure_Buffer(VQAHandleP *vqap);
-void VQA_SetTimer(VQAHandleP *vqap, long time);
-unsigned long VQA_GetTime(VQAHandleP *vqap);
+int VQA_Configure_Buffer(VQAHandleP *vqap);
+void VQA_SetTimer(VQAHandleP *vqap, int time);
+unsigned int VQA_GetTime(VQAHandleP *vqap);
 void VQA_StartAudio(VQAHandleP *vqap);
 void VQA_StopAudio(VQAHandleP *vqap);
-long VQA_LoadFrame(VQAHandleP *vqap, long flags);
-long User_Update(VQAHandle *vqa);
-long VQA_SetLoop(VQAHandle *vqa, int id, int iterations, int mode);
-long VQA_SetLoop_Internal(VQAHandle *vqa, int start, int end, int iterations, int mode);
+int VQA_LoadFrame(VQAHandleP *vqap, int flags);
+int User_Update(VQAHandle *vqa);
+int VQA_SetLoop(VQAHandle *vqa, int id, int iterations, int mode);
+int VQA_SetLoop_Internal(VQAHandle *vqa, int start, int end, int iterations, int mode);
 void VQA_Reset(VQAHandle *vqap);
-long VQA_Configure_Drawer(VQAHandleP *vqap);
-long VQA_NumFramesWithPalettes(VQAHandleP *vqap);
+int VQA_Configure_Drawer(VQAHandleP *vqap);
+int VQA_NumFramesWithPalettes(VQAHandleP *vqap);
 
-long VQA_ReloadPalette(VQAHandleP *vqap, long framenum, int force);
-VQABool VQA_IsFrameStartOfLoop(VQAHandleP *vqap, long framenum);
-long VQA_SeekGroup(VQAHandleP *vqap, long framenum, long groupsize, VQABool preloadaudio, VQABool reset_state, VQABool &skipcodebook);
+int VQA_ReloadPalette(VQAHandleP *vqap, int framenum, int force);
+VQABool VQA_IsFrameStartOfLoop(VQAHandleP *vqap, int framenum);
+int VQA_SeekGroup(VQAHandleP *vqap, int framenum, int groupsize, VQABool preloadaudio, VQABool reset_state, VQABool &skipcodebook);
 
 
 /*---------------------------------------------------------------------------
  * PRIVATE DECLARATIONS
  *-------------------------------------------------------------------------*/
 
-long PrimeBuffers(VQAHandle *vqa);
+int PrimeBuffers(VQAHandle *vqa);
 
-long Load_FINF(VQAHandleP *vqap, unsigned long iffsize);
+int Load_FINF(VQAHandleP *vqap, unsigned int iffsize);
 
-long Load_CINF(VQAHandleP *vqap);
-long Load_PINF(VQAHandleP *vqap);
-long Load_LINF(VQAHandleP *vqap);
-long Load_CLIP(VQAHandleP *vqap, unsigned long iffsize);
-long Load_MFCI(VQAHandleP *vqap);
-long Load_MSCI(VQAHandleP *vqap);
+int Load_CINF(VQAHandleP *vqap);
+int Load_PINF(VQAHandleP *vqap);
+int Load_LINF(VQAHandleP *vqap);
+int Load_CLIP(VQAHandleP *vqap, unsigned int iffsize);
+int Load_MFCI(VQAHandleP *vqap);
+int Load_MSCI(VQAHandleP *vqap);
 
-intptr_t __cdecl VQA_Memory_Handler(VQAHandle *vqa, long action, void *buffer, long nbytes);
-intptr_t __cdecl Disk_VQA_Stream_Handler(VQAHandle *vqa, long action, void *buffer, long nbytes);
+intptr_t __cdecl VQA_Memory_Handler(VQAHandle *vqa, int action, void *buffer, int nbytes);
+intptr_t __cdecl Disk_VQA_Stream_Handler(VQAHandle *vqa, int action, void *buffer, int nbytes);
 
-long VQA_LargestLoop(VQAHandleP *vqap, long);
+int VQA_LargestLoop(VQAHandleP *vqap, int);
 
 extern void __cdecl UnVQ_Nop(uint8_t *codebook, uint8_t *pointers,
 		uint8_t *buffer, size_t blocksperrow,
@@ -143,7 +143,7 @@ extern void __cdecl UnVQ_Nop(uint8_t *codebook, uint8_t *pointers,
 #define OPEN_CAPTIONS (1<<2)
 #define OPEN_EVA      (1<<3)
 
-long VQA_Open(char const *filename, VQAConfig *_config, VQAHandle **handle)
+int VQA_Open(char const *filename, VQAConfig *_config, VQAHandle **handle)
 {
 	VQAHandle   *vqa;
 	VQAHandleP  *vqap;
@@ -573,8 +573,8 @@ long VQA_Open(char const *filename, VQAConfig *_config, VQAHandle **handle)
 		if ((config->OptionFlags & VQAOPTF_LOOPCACHE)) {
 			VQALoopInfo *info = &vqap->LoopInfo;
 			if (info->Header.Count > 0) {
-				long cached;
-				long size;
+				int cached;
+				int size;
 				if (config->StreamHandler(vqa, VQACMD_SIZE, &size, 0) != 0) {
 					size = 0;
 				}
@@ -734,16 +734,16 @@ void VQA_Close(VQAHandle *vqa)
 *
 ****************************************************************************/
 
-long VQA_Play(VQAHandle *vqa, long mode, int flags)
+int VQA_Play(VQAHandle *vqa, int mode, int flags)
 {
 	VQAHandleP *vqabuf;
 	VQAConfig *config;
 	VQADrawer *drawer;
 	VQAAudio  *audio;
-	long      rc;
-	long      curtime;
+	int      rc;
+	int      curtime;
 	#if(VQASTANDALONE)
-	long      key;
+	int      key;
 	#endif
 
 	rc = VQAERR_NONE;
@@ -831,7 +831,7 @@ long VQA_Play(VQAHandle *vqa, long mode, int flags)
 				#endif
 
 #ifdef _DEBUG // Observed that these were added in TS Patch 1.17, but we will gate them behind _DEBUG to be safe.
-				DebugString("VQA_Play() - Pausing @ %ld\n", vqabuf->EndTime);
+				DebugString("VQA_Play() - Pausing @ %d\n", vqabuf->EndTime);
 #endif
 			}
 
@@ -876,7 +876,7 @@ long VQA_Play(VQAHandle *vqa, long mode, int flags)
 				VQA_SetTimer((VQAHandleP *)vqabuf, ((VQAHandleP *)vqa)->EndTime);
 
 #ifdef _DEBUG // Observed that these were added in TS Patch 1.17, but we will gate them behind _DEBUG to be safe.
-				DebugString("VQA_Play() - Restarting @ %ld\n", VQA_GetTime((VQAHandleP *)vqabuf));
+				DebugString("VQA_Play() - Restarting @ %d\n", VQA_GetTime((VQAHandleP *)vqabuf));
 #endif
 			}
 
@@ -1090,18 +1090,18 @@ long VQA_Play(VQAHandle *vqa, long mode, int flags)
 *     Frame - New frame position or -1 if error.
 *
 ****************************************************************************/
-long VQA_SeekFrame(VQAHandle *vqa, long framenum, long fromwhere)
+int VQA_SeekFrame(VQAHandle *vqa, int framenum, int fromwhere)
 {
 	VQAHandleP   *vqap;
 	VQALoader    *loader;
 	VQAHeader    *header;
 	VQAFrameNode *frame;
 	VQAConfig    *config;
-	long         rc = VQAERR_NONE;
+	int         rc = VQAERR_NONE;
 
 	#if(VQAAUDIO_ON)
 	VQAAudio     *audio;
-	long         audio_on;
+	int         audio_on;
  	#endif
 
 	/* Dereference commonly used data members for quick access. */
@@ -1194,7 +1194,7 @@ long VQA_SeekFrame(VQAHandle *vqa, long framenum, long fromwhere)
 }
 
 
-long VQA_SetUnVQ(VQAHandle *vqa, UNVQ_FUNC unvq1, UNVQ_FUNC unvq2)
+int VQA_SetUnVQ(VQAHandle *vqa, UNVQ_FUNC unvq1, UNVQ_FUNC unvq2)
 {
 	VQAHandleP *vqap = (VQAHandleP *)vqa;
 
@@ -1241,9 +1241,9 @@ long VQA_SetUnVQ(VQAHandle *vqa, UNVQ_FUNC unvq1, UNVQ_FUNC unvq2)
 *
 ****************************************************************************/
 
-long VQA_Set_DrawBuffer(VQAHandle *vqa, unsigned char *buffer, unsigned long width, unsigned long height, long xpos, long ypos)
+int VQA_Set_DrawBuffer(VQAHandle *vqa, unsigned char *buffer, unsigned int width, unsigned int height, int xpos, int ypos)
 {
-	long origin;
+	int origin;
 	VQAHeader *header;
 	VQADrawer *drawer;
 	VQAConfig *config;
@@ -1310,8 +1310,8 @@ long VQA_Set_DrawBuffer(VQAHandle *vqa, unsigned char *buffer, unsigned long wid
 	}
 
 	if (drawer->X1 >= 0 && drawer->Y1 >= 0 && (unsigned)drawer->X1 < width && (unsigned)drawer->Y1 < height) {
-		long x = drawer->X1;
-		long y = drawer->Y1;
+		int x = drawer->X1;
+		int y = drawer->Y1;
 
 		if (header->ColorMode == 1 || header->ColorMode == 4) {
 			x *= 2;
@@ -1335,7 +1335,7 @@ long VQA_Set_DrawBuffer(VQAHandle *vqa, unsigned char *buffer, unsigned long wid
 }
 
 
-long VQA_SetLoop(VQAHandle *vqa, int id, int iterations, int mode)
+int VQA_SetLoop(VQAHandle *vqa, int id, int iterations, int mode)
 {
 	VQAHandleP *vqap = (VQAHandleP *)vqa;
 	VQAConfig *config = &vqap->Config;
@@ -1353,7 +1353,7 @@ long VQA_SetLoop(VQAHandle *vqa, int id, int iterations, int mode)
 	int start = data->StartFrame;
 	int end = data->EndFrame;
 	vqap->LoopID = id;
-	long rc = VQA_SetLoop_Internal(vqa, start, end, iterations, mode);
+	int rc = VQA_SetLoop_Internal(vqa, start, end, iterations, mode);
 	if (rc == VQAERR_NONE) {
 		vqap->LoopID = id;
 	}
@@ -1374,11 +1374,11 @@ long VQA_SetLoop(VQAHandle *vqa, int id, int iterations, int mode)
 /// <param name="iterations">Number of times to repeat the loop. A negative value loops forever.</param>
 /// <param name="mode">One of the VQALOOP_ modes.</param>
 /// <returns>Returns with VQAERR_NONE, or VQAERR_SETLOOP if the loop could not be set.</returns>
-long VQA_SetLoop_Internal(VQAHandle *vqa, int start, int end, int iterations, int mode)
+int VQA_SetLoop_Internal(VQAHandle *vqa, int start, int end, int iterations, int mode)
 {
 	VQAHandleP *vqap = (VQAHandleP *)vqa;
 
-	long rc = VQAERR_NONE;
+	int rc = VQAERR_NONE;
 
 	if (start < vqap->NumFrames && end < vqap->NumFrames && start < end && mode >= VQALOOP_NORMAL && mode < VQALOOP_3) {
 
@@ -1477,7 +1477,7 @@ void VQA_Reset(VQAHandle *vqa)
 	vqap->LoopEndFrameMode2 = stop;
 	vqap->LoopEndFrame2 = stop;
 
-	unsigned long audio_flags = audio->Flags & ~(VQAAUDF_ISREPEATING|VQAAUDF_ISENDOFFILE|VQAAUDF_ISDONE|VQAAUDF_ISSTARVED);//~1920;
+	unsigned int audio_flags = audio->Flags & ~(VQAAUDF_ISREPEATING|VQAAUDF_ISENDOFFILE|VQAAUDF_ISDONE|VQAAUDF_ISSTARVED);//~1920;
 
 	vqap->StartTime = 0;
 	audio->Flags = audio_flags;
@@ -1540,10 +1540,10 @@ void VQA_ResetCache(VQAHandleP *vqap)
 *
 ****************************************************************************/
 
-long VQA_SetStop(VQAHandle *vqa, long stop)
+int VQA_SetStop(VQAHandle *vqa, int stop)
 {
 	VQAHandleP *vqap = (VQAHandleP *)vqa;
-	long      oldstop = -1;
+	int      oldstop = -1;
 	VQAHeader *header;
 
 	/* Get a local pointer to the header. */
@@ -1585,7 +1585,7 @@ char const *VQA_Version(void)
 }
 
 
-long VQA_GetClipping(VQAHandleP *vqap, int & clipw, long & cliph)
+int VQA_GetClipping(VQAHandleP *vqap, int & clipw, int & cliph)
 {
 	if (vqap->Clipper.Width > 0) {
 		clipw = vqap->Clipper.Width;
@@ -1598,7 +1598,7 @@ long VQA_GetClipping(VQAHandleP *vqap, int & clipw, long & cliph)
 }
 
 
-long VQA_GetBlockInfo(VQAHandle *vqa, long & blockw, long & blockh, long & clrmode)
+int VQA_GetBlockInfo(VQAHandle *vqa, int & blockw, int & blockh, int & clrmode)
 {
 	VQAHandleP *vqap = (VQAHandleP *)vqa;
 	VQAHeader *header;
@@ -1664,13 +1664,13 @@ char const *VQA_IDString(void)
 *
 ****************************************************************************/
 
-long User_Update(VQAHandle *vqa)
+int User_Update(VQAHandle *vqa)
 {
 	VQAHandleP *vqap;
 	VQAFrameNode *curframe;
 	VQADrawer *drawer;
 	VQAConfig *config;
-	long    rc = 0;
+	int    rc = 0;
 
 	/* Dereference data members for quicker access. */
 	vqap = (VQAHandleP *)vqa;
@@ -1715,9 +1715,9 @@ long User_Update(VQAHandle *vqa)
 }
 
 
-long VQA_NumFramesWithPalettes(VQAHandleP *vqap)
+int VQA_NumFramesWithPalettes(VQAHandleP *vqap)
 {
-	long num = 0;
+	int num = 0;
 	for (int i = 0; i < vqap->NumFrames; i++) {
 		if (vqap->Foff[i] & VQAFINF_PAL) {
 			num++;
@@ -1727,7 +1727,7 @@ long VQA_NumFramesWithPalettes(VQAHandleP *vqap)
 }
 
 
-long VQA_GetXYPos(VQAHandleP *vqap, int & x, long & y)
+int VQA_GetXYPos(VQAHandleP *vqap, int & x, int & y)
 {
 	VQAHeader *header;
 
@@ -1749,10 +1749,10 @@ long VQA_GetXYPos(VQAHandleP *vqap, int & x, long & y)
 /// </summary>
 /// <param name="streamsize">Total size of the stream in bytes, or 0 if it is not known.</param>
 /// <returns>Returns with the size in bytes of the largest loop.</returns>
-long VQA_LargestLoop(VQAHandleP *vqap, long streamsize)
+int VQA_LargestLoop(VQAHandleP *vqap, int streamsize)
 {
 	VQALoopInfo::HEADER *infohdr = &vqap->LoopInfo.Header;
-	long largest = 0;
+	int largest = 0;
 
 	int count = infohdr->Count;
 	for (int i = 0; i < count; i++) {
@@ -1760,10 +1760,10 @@ long VQA_LargestLoop(VQAHandleP *vqap, long streamsize)
 		int start = data->StartFrame;
 		int stop = data->EndFrame;
 
-		long start_offset;
-		long end_offset;
+		int start_offset;
+		int end_offset;
 
-		long loopsize = 0;
+		int loopsize = 0;
 		if (stop != vqap->NumFrames - 1) {
 			end_offset = VQAFRAME_OFFSET(vqap->Foff[stop + 1]);
 			start_offset = VQAFRAME_OFFSET(vqap->Foff[start]);

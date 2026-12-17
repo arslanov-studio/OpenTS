@@ -41,10 +41,10 @@
 
 DynamicVectorClass<VQHandle *> IngameVQ;
 
-intptr_t __cdecl VQAMixFileHandler(VQAHandle * vqa, long action, void * buffer, long nbytes);
-intptr_t __cdecl VQACCFileHandler(VQAHandle * vqa, long action, void * buffer, long nbytes);
-intptr_t __cdecl VQAEventHandler(VQAHandle * vqa, long action, void * buffer, long nbytes);
-intptr_t __cdecl VQAMemoryHandler(VQAHandle * vqa, long action, void * buffer, long nbytes);
+intptr_t __cdecl VQAMixFileHandler(VQAHandle * vqa, int action, void * buffer, int nbytes);
+intptr_t __cdecl VQACCFileHandler(VQAHandle * vqa, int action, void * buffer, int nbytes);
+intptr_t __cdecl VQAEventHandler(VQAHandle * vqa, int action, void * buffer, int nbytes);
+intptr_t __cdecl VQAMemoryHandler(VQAHandle * vqa, int action, void * buffer, int nbytes);
 
 void VQA_Message_Handler(void)
 {
@@ -216,7 +216,7 @@ VQAClass::~VQAClass(void)
 }
 
 
-long VQAClass::Cache_VQA(unsigned long bytes_to_cache)
+int VQAClass::Cache_VQA(unsigned int bytes_to_cache)
 {
 	if (!IsFileOpen) {
 		IsFileOpen = FileHandle.Open(Filename, FileClass::READ) != 0;
@@ -261,10 +261,10 @@ long VQAClass::Cache_VQA(unsigned long bytes_to_cache)
 }
 
 
-long VQAClass::CacheHandler(long action, void * buffer, long nbytes)
+int VQAClass::CacheHandler(int action, void * buffer, int nbytes)
 {
 	//unsigned long pos;
-	long rc = 1;
+	int rc = 1;
 
 	switch (action) {
 		case VQACMD_INIT:
@@ -386,7 +386,7 @@ bool VQAClass::Set_Loop(int loop_id, int iterations)
 	if (iterations < 0) {
 		iterations = -1;
 	}
-	long rc = VQA_SetLoop(Handle, loop_id, iterations, 1);
+	int rc = VQA_SetLoop(Handle, loop_id, iterations, 1);
 	if (rc == VQAERR_NONE) {
 		return(true);
 	}
@@ -408,7 +408,7 @@ bool VQAClass::Set_Loop(int start, int end, int iterations)
 		iterations = -1;
 	}
 
-	long rc = VQA_SetLoop_Internal(Handle, start, end, iterations, 0);
+	int rc = VQA_SetLoop_Internal(Handle, start, end, iterations, 0);
 	if (rc == VQAERR_NONE) {
 		return(true);
 	}
@@ -470,7 +470,7 @@ bool VQAClass::Seek_To_Stored_Frame(void)
  *=========================================================================*/
 int VQAClass::Play_VQA(int last_frame_to_play, bool nobreakout)
 {
-	long errval;
+	int errval;
 
 	bool brokeout = false;
 	bool sleeping = false;
@@ -481,9 +481,9 @@ int VQAClass::Play_VQA(int last_frame_to_play, bool nobreakout)
 	VQA_SetStop(Handle, last_frame_to_play);
 
 	if (PrimaryColorMode != -1) {
-		long blockw;
-		long blockh;
-		long cmode;
+		int blockw;
+		int blockh;
+		int cmode;
 		VQA_GetBlockInfo(Handle, blockw, blockh, cmode);
 		if (cmode == 1) {
 			Hicolor_Init_Table(PrimaryColorMode);
@@ -616,9 +616,9 @@ bool VQAClass::Advance_Frame(bool & finished)
 	if (!IsAdvanceReady) {
 		VQA_SetStop(Handle, TotalFrames);
 		if (PrimaryColorMode != -1) {
-			long blockw;
-			long blockh;
-			long cmode;
+			int blockw;
+			int blockh;
+			int cmode;
 			VQA_GetBlockInfo(Handle, blockw, blockh, cmode);
 			if (cmode == 1 || cmode == 4) {
 				Hicolor_Init_Table(PrimaryColorMode);
@@ -748,7 +748,7 @@ bool VQAClass::Set_Draw_Buffer(void * buffer, int buffer_width, int buffer_heigh
 	if (y_offset == -1) {
 		y_offset = 0;
 	}
-	long rc = VQA_Set_DrawBuffer(Handle, (unsigned char *)buffer, buffer_width, buffer_height, x_offset, y_offset);
+	int rc = VQA_Set_DrawBuffer(Handle, (unsigned char *)buffer, buffer_width, buffer_height, x_offset, y_offset);
 	if (rc == VQAERR_NONE) {
 		return(true);
 	}
@@ -795,9 +795,9 @@ bool VQAClass::Handle_Unlock_Event(void)
 }
 
 
-long VQAClass::CCFileHandler(long action, void * buffer, long nbytes)
+int VQAClass::CCFileHandler(int action, void * buffer, int nbytes)
 {
-	long error = 1;
+	int error = 1;
 	unsigned char tmp;
 
 	/*
@@ -905,7 +905,7 @@ long VQAClass::CCFileHandler(long action, void * buffer, long nbytes)
 }
 
 
-intptr_t __cdecl VQACCFileHandler(VQAHandle * vqa, long action, void * buffer, long nbytes)
+intptr_t __cdecl VQACCFileHandler(VQAHandle * vqa, int action, void * buffer, int nbytes)
 {
 	VQAHandleP *vqap = (VQAHandleP *)vqa;
 	VQAConfig *config = &vqap->Config;
@@ -915,9 +915,9 @@ intptr_t __cdecl VQACCFileHandler(VQAHandle * vqa, long action, void * buffer, l
 }
 
 
-long VQAClass::MixFileHandler(long action, void * buffer, long nbytes)
+int VQAClass::MixFileHandler(int action, void * buffer, int nbytes)
 {
-	long error = 1;
+	int error = 1;
 	unsigned char tmp;
 
 	/*
@@ -1032,7 +1032,7 @@ long VQAClass::MixFileHandler(long action, void * buffer, long nbytes)
 }
 
 
-intptr_t __cdecl VQAMixFileHandler(VQAHandle * vqa, long action, void * buffer, long nbytes)
+intptr_t __cdecl VQAMixFileHandler(VQAHandle * vqa, int action, void * buffer, int nbytes)
 {
 	VQAHandleP *vqap = (VQAHandleP *)vqa;
 	VQAConfig *config = &vqap->Config;
@@ -1042,7 +1042,7 @@ intptr_t __cdecl VQAMixFileHandler(VQAHandle * vqa, long action, void * buffer, 
 }
 
 
-intptr_t /*__cdecl*/ VQACacheHandler(VQAHandle * vqa, long action, void * buffer, long nbytes)
+intptr_t /*__cdecl*/ VQACacheHandler(VQAHandle * vqa, int action, void * buffer, int nbytes)
 {
 	VQAHandleP *vqap = (VQAHandleP *)vqa;
 	VQAConfig *config = &vqap->Config;
@@ -1052,7 +1052,7 @@ intptr_t /*__cdecl*/ VQACacheHandler(VQAHandle * vqa, long action, void * buffer
 }
 
 
-intptr_t __cdecl VQAMemoryHandler(VQAHandle * vqa, long action, void * buffer, long nbytes)
+intptr_t __cdecl VQAMemoryHandler(VQAHandle * vqa, int action, void * buffer, int nbytes)
 {
 	intptr_t error = 0;
 
@@ -1099,7 +1099,7 @@ static void VQAScalePalette(unsigned char *palette)
 }
 
 
-intptr_t __cdecl VQAEventHandler(VQAHandle * vqa, long action, void * buffer, long nbytes)
+intptr_t __cdecl VQAEventHandler(VQAHandle * vqa, int action, void * buffer, int nbytes)
 {
 	VQAHandleP *vqap = (VQAHandleP *)vqa;
 	VQAConfig *config = &vqap->Config;
@@ -1175,10 +1175,10 @@ void vqanoop3(void)
  * HISTORY:                                                                                    *
  *   07/04/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
-long MixFileHandler(VQAHandle * vqa, long action, void * buffer, long nbytes)
+int MixFileHandler(VQAHandle * vqa, int action, void * buffer, int nbytes)
 {
 	CCFileClass * file;
-	long        error;
+	int        error;
 
 	file = (CCFileClass *)vqa->VQAio;
 
@@ -1231,7 +1231,7 @@ long MixFileHandler(VQAHandle * vqa, long action, void * buffer, long nbytes)
 				error = FileHandle.Open((char *)buffer, FileClass::READ);
 
 				if (error != -1) {
-					vqa->VQAio = (unsigned long)file;
+					vqa->VQAio = (unsigned int)file;
 					error = 0;
 				} else {
 					delete file;

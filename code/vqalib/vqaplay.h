@@ -164,16 +164,16 @@ class VQAClass;
 typedef void  (__cdecl *UNVQ_FUNC)(uint8_t *codebook, uint8_t *pointers, uint8_t *buffer, size_t blocksperrow, size_t numrows, size_t bufwidth);
 
 // Handlers must be this type
-typedef intptr_t (__cdecl *VQA_H_FUNC)(VQAHandle *vqa, long action, void *buffer, long nbytes);
+typedef intptr_t (__cdecl *VQA_H_FUNC)(VQAHandle *vqa, int action, void *buffer, int nbytes);
 
 // draw callback must be this type
-typedef long (__cdecl *VQA_DC_FUNC)(VQAHandle *vqa, long framenum);
+typedef int (__cdecl *VQA_DC_FUNC)(VQAHandle *vqa, int framenum);
 
 // timer callback must be this type
-typedef unsigned long (__cdecl *VQA_TC_FUNC)(VQAHandle *vqa);
+typedef unsigned int (__cdecl *VQA_TC_FUNC)(VQAHandle *vqa);
 
 // unused callback must be this type
-typedef unsigned long (__cdecl *VQA_UC_FUNC)(VQAHandle *vqa);
+typedef unsigned int (__cdecl *VQA_UC_FUNC)(VQAHandle *vqa);
 
 /* VQAConfig: Player configuration structure
  *
@@ -239,24 +239,24 @@ typedef struct _VQAConfig {
 
 	int					X1;
 	int					Y1;
-	long          FrameRate;
-	long          DrawRate;
+	int          FrameRate;
+	int          DrawRate;
 	int					RefreshRate;
 
 	/// Unused
 	int					field_3C;
 
-	long          DrawFlags;
-	long          OptionFlags;
-	long          NumFrameBufs;
-	long          NumCBBufs;
+	int          DrawFlags;
+	int          OptionFlags;
+	int          NumFrameBufs;
+	int          NumCBBufs;
 
 	/// Unused
 	int					field_50;
 
 	unsigned char *AudioBuf;
-	long          AudioBufSize;
-	long          HMIBufSize;
+	int          AudioBufSize;
+	int          HMIBufSize;
 	int					AudioRate;
 	int					Volume;
 
@@ -291,7 +291,7 @@ typedef struct _VQAConfig {
 	int					field_7C;
 	int					field_80;
 
-	unsigned long		LatencyAdjustment;
+	unsigned int		LatencyAdjustment;
 } VQAConfig;
 
 /* Drawer Configuration flags (DrawFlags) */
@@ -349,7 +349,7 @@ typedef struct _VQAConfig {
  * VQAio - Something meaningful to the IO manager. (See DOCS)
  */
 typedef struct _VQAHandle {
-	unsigned long VQAio;
+	unsigned int VQAio;
 } VQAHandle;
 
 // derives from AMIGA IFF handling https://wiki.amigaos.net/wiki/IFFParse_Library
@@ -398,22 +398,22 @@ void VQA_Reset(VQAHandle *vqa);
 //VQAHandle *VQA_Alloc(void);
 //void VQA_Init(VQAHandle *, long (*)());
 /* File routines. */
-long VQA_Open(char const *, _VQAConfig *, VQAHandle **vqa);
+int VQA_Open(char const *, _VQAConfig *, VQAHandle **vqa);
 void VQA_Free(VQAHandle *vqa);
 void VQA_Close(VQAHandle *vqa);
-long VQA_Play(VQAHandle *vqa, long, int flags);
-long VQA_SeekFrame(VQAHandle *vqa, long framenum, long fromwhere);
-long VQA_SetStop(VQAHandle *vqa, long stop);
-long VQA_SetLoop(VQAHandle *vqa, int id, int iterations, int mode);
-long VQA_SetLoop_Internal(VQAHandle *vqa, int start, int end, int iterations, int mode);
+int VQA_Play(VQAHandle *vqa, int, int flags);
+int VQA_SeekFrame(VQAHandle *vqa, int framenum, int fromwhere);
+int VQA_SetStop(VQAHandle *vqa, int stop);
+int VQA_SetLoop(VQAHandle *vqa, int id, int iterations, int mode);
+int VQA_SetLoop_Internal(VQAHandle *vqa, int start, int end, int iterations, int mode);
 
-long VQA_SetUnVQ(VQAHandle *vqa, UNVQ_FUNC unvq1, UNVQ_FUNC unvq2);
+int VQA_SetUnVQ(VQAHandle *vqa, UNVQ_FUNC unvq1, UNVQ_FUNC unvq2);
 
-long VQA_Set_DrawBuffer(VQAHandle *vqa, unsigned char *buffer, unsigned long width, unsigned long height, long xpos, long ypos);
-long VQA_ResetLastFrameNum(VQAHandle *vqa);
+int VQA_Set_DrawBuffer(VQAHandle *vqa, unsigned char *buffer, unsigned int width, unsigned int height, int xpos, int ypos);
+int VQA_ResetLastFrameNum(VQAHandle *vqa);
 
 /* Information/statistics access routines. */
-long VQA_GetBlockInfo(VQAHandle *vqa, long & blockw, long & blockh, long & clrmode);
+int VQA_GetBlockInfo(VQAHandle *vqa, int & blockw, int & blockh, int & clrmode);
 
 #endif /* VQAPLAY_H */
 

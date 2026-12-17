@@ -74,27 +74,27 @@
 #include    "../lcw.h"
 
 //forward declarations
-_STATIC long Select_Frame(VQAHandleP *vqap);
+_STATIC int Select_Frame(VQAHandleP *vqap);
 _STATIC void Prepare_Frame(VQAHandleP *vqap);
 
-long DrawFrame_MCGABuf(VQAHandle *vqa);
-long PageFlip_MCGABuf(VQAHandle *vqa);
-long DrawFrame_MCGA(VQAHandle *vqa);
-long PageFlip_MCGA(VQAHandle *vqa);
+int DrawFrame_MCGABuf(VQAHandle *vqa);
+int PageFlip_MCGABuf(VQAHandle *vqa);
+int DrawFrame_MCGA(VQAHandle *vqa);
+int PageFlip_MCGA(VQAHandle *vqa);
 
 void __cdecl UnVQ_Nop(uint8_t *codebook, uint8_t *pointers, uint8_t *buffer, size_t blocksperrow, size_t numrows, size_t bufwidth);
-long PageFlip_Nop(VQAHandle *vqa);
+int PageFlip_Nop(VQAHandle *vqa);
 
-void VQA_SetTimer(VQAHandleP *vqap, long time);
-void VQA_StepTimer(VQAHandleP *vqap, long step);
-unsigned long VQA_GetTime(VQAHandleP *vqap);
-_STATIC long VQA_SetCurrentFrameAsLast(VQAHandleP *vqap);
+void VQA_SetTimer(VQAHandleP *vqap, int time);
+void VQA_StepTimer(VQAHandleP *vqap, int step);
+unsigned int VQA_GetTime(VQAHandleP *vqap);
+_STATIC int VQA_SetCurrentFrameAsLast(VQAHandleP *vqap);
 _STATIC void VQA_SetPreviousFrameNode(VQAHandleP *vqap);
-_STATIC long VQA_CalcFramesSinceDrawn(VQAHandleP *vqap);
+_STATIC int VQA_CalcFramesSinceDrawn(VQAHandleP *vqap);
 
-_STATIC long VQA_ComputeDesiredFrame(VQAHandleP *vqap, VQAConfig *config, VQADrawer *drawer, VQAFrameNode *frame, unsigned long time);
+_STATIC int VQA_ComputeDesiredFrame(VQAHandleP *vqap, VQAConfig *config, VQADrawer *drawer, VQAFrameNode *frame, unsigned int time);
 
-void VQA_DispatchFrameChunks(VQAHandleP *vqap, long frame);
+void VQA_DispatchFrameChunks(VQAHandleP *vqap, int frame);
 
 /// <summary>
 /// Invalidates the drawer's record of the last frame drawn.
@@ -103,7 +103,7 @@ void VQA_DispatchFrameChunks(VQAHandleP *vqap, long frame);
 /// no frame has been drawn yet.
 /// </summary>
 /// <returns>Returns with VQAERR_NONE.</returns>
-long VQA_ResetLastFrameNum(VQAHandle *vqa)
+int VQA_ResetLastFrameNum(VQAHandle *vqa)
 {
 	VQAHandleP *vqap;
 	VQADrawer *drawer;
@@ -139,13 +139,13 @@ long VQA_ResetLastFrameNum(VQAHandle *vqa)
 *
 ****************************************************************************/
 
-long VQA_Configure_Drawer(VQAHandleP *vqap)
+int VQA_Configure_Drawer(VQAHandleP *vqap)
 {
 	VQAConfig *config;
 	VQAHeader *header;
 	VQADrawer *drawer;
-	long      origin;
-	long      blkdim;
+	int      origin;
+	int      blkdim;
 
 	/* Dereference commonly used data members for quicker access. */
 	drawer = &vqap->Drawer;
@@ -266,14 +266,14 @@ long VQA_Configure_Drawer(VQAHandleP *vqap)
 *
 ****************************************************************************/
 
-STATIC long Select_Frame(VQAHandleP *vqap)
+STATIC int Select_Frame(VQAHandleP *vqap)
 {
 	VQADrawer    *drawer;
 	VQAConfig    *config;
 	VQAFrameNode *curframe;
-	long         desiredframe;
+	int         desiredframe;
 	// MEG 11.29.95 - changed from long to unsigned long
-	unsigned long curtime;
+	unsigned int curtime;
 
 	/* Dereference commonly used data members for quicker access. */
 	config = &vqap->Config;
@@ -326,7 +326,7 @@ STATIC long Select_Frame(VQAHandleP *vqap)
 //	desiredframe = ((curtime * config->FrameRate) / VQA_TIMETICKS);
 	// MEG MOD 06.22.95 - Should look for the desired frame to draw, not load,
 	// right?
-	long endtime = 0;
+	int endtime = 0;
 	if ( !(drawer->Flags & VQADRWF_STEP)) {
 		endtime = drawer->LastFrameNum + 1;
 	} else {
@@ -362,7 +362,7 @@ STATIC long Select_Frame(VQAHandleP *vqap)
 	}
 
 	/* Limit the number of frames that can be skipped in one shot. */
-	long maxskip = (config->FrameRate / 3) - 1;
+	int maxskip = (config->FrameRate / 3) - 1;
 	if (maxskip < 0) {
 		maxskip = 0;
 	}
@@ -478,11 +478,11 @@ STATIC long Select_Frame(VQAHandleP *vqap)
 /// cache that the loader fills.
 /// </summary>
 /// <param name="frame">The frame number whose chunks are to be dispatched.</param>
-void VQA_DispatchFrameChunks(VQAHandleP *vqap, long frame)
+void VQA_DispatchFrameChunks(VQAHandleP *vqap, int frame)
 {
-	unsigned long chunkid;
-	unsigned long count1;
-	unsigned long count2;
+	unsigned int chunkid;
+	unsigned int count1;
+	unsigned int count2;
 	int i;
 	int j;
 
@@ -529,14 +529,14 @@ void VQA_DispatchFrameChunks(VQAHandleP *vqap, long frame)
 /// </summary>
 /// <param name="time">The playback time to evaluate, in VQA_TIMETICKS.</param>
 /// <returns>Returns with the frame number that should be drawn.</returns>
-long VQA_ComputeDesiredFrame(VQAHandleP *vqap, VQAConfig *config, VQADrawer *drawer, VQAFrameNode *frame, unsigned long time)
+int VQA_ComputeDesiredFrame(VQAHandleP *vqap, VQAConfig *config, VQADrawer *drawer, VQAFrameNode *frame, unsigned int time)
 {
 	VQAHeader *header;
-	long frame_rate;
-	long frame_num;
-	long result;
+	int frame_rate;
+	int frame_num;
+	int result;
 	bool crossed_loop;
-	long loop_end;
+	int loop_end;
 
 	header = &vqap->Header;
 
@@ -626,13 +626,13 @@ long VQA_ComputeDesiredFrame(VQAHandleP *vqap, VQAConfig *config, VQADrawer *dra
 /// This is what limits how many frames may be skipped in one go.
 /// </summary>
 /// <returns>Returns with the number of frames elapsed since the last draw.</returns>
-long VQA_CalcFramesSinceDrawn(VQAHandleP *vqap)
+int VQA_CalcFramesSinceDrawn(VQAHandleP *vqap)
 {
 	VQAConfig * config;
 	VQADrawer * drawer;
 	VQAFrameNode *curframe;
-	long cur;
-	long loop_end;
+	int cur;
+	int loop_end;
 	int to_loop_end;
 	int from_loop_start;
 	int fallback;
@@ -669,7 +669,7 @@ long VQA_CalcFramesSinceDrawn(VQAHandleP *vqap)
 /// notion of playback progress once a frame has been committed.
 /// </summary>
 /// <returns>Returns with VQAERR_NONE.</returns>
-long VQA_SetCurrentFrameAsLast(VQAHandleP *vqap)
+int VQA_SetCurrentFrameAsLast(VQAHandleP *vqap)
 {
 	VQADrawer * drawer;
 
@@ -818,8 +818,8 @@ void VQA_UnVQFrame(VQAHandleP *vqap, VQAFrameNode *frame)
 		}
 
 		unsigned char * buffer = buf + drawer->ScreenOffset;
-		long blocksperrow = drawer->BlocksPerRow;
-		long numrows = drawer->NumRows;
+		int blocksperrow = drawer->BlocksPerRow;
+		int numrows = drawer->NumRows;
 		unsigned char * codebook;
 		unsigned char * pointers;
 
@@ -894,12 +894,12 @@ void VQA_UnVQFrame(VQAHandleP *vqap, VQAFrameNode *frame)
 *
 ****************************************************************************/
 
-long DrawFrame_MCGA(VQAHandle *vqa)
+int DrawFrame_MCGA(VQAHandle *vqa)
 {
 	VQAHandleP *vqap;
 	VQADrawer    *drawer;
 	VQAFrameNode *curframe;
-	long         rc;
+	int         rc;
 
 	/* Dereference commonly used data members for quicker access */
 	vqap = (VQAHandleP *)vqa;
@@ -953,15 +953,15 @@ long DrawFrame_MCGA(VQAHandle *vqa)
 *
 ****************************************************************************/
 
-STATIC long PageFlip_MCGA(VQAHandle *vqa)
+STATIC int PageFlip_MCGA(VQAHandle *vqa)
 {
 	VQAHandleP *vqap;
 	VQADrawer     *drawer;
 	VQAFrameNode  *curframe;
 	VQAConfig     *config;
 	unsigned char *pal;
-	long          palsize;
-	long          slowpal;
+	int          palsize;
+	int          slowpal;
 
 	/* Dereference commonly used data members for quicker access. */
 	vqap = (VQAHandleP *)vqa;
@@ -986,7 +986,7 @@ STATIC long PageFlip_MCGA(VQAHandle *vqa)
 
 			/* Notify the client of the palette change. */
 			if (config->EventHandler != NULL) {
-				config->EventHandler(vqa, VQAEVENT_PALETTE, (void *)pal, (long)palsize);
+				config->EventHandler(vqa, VQAEVENT_PALETTE, (void *)pal, (int)palsize);
 			}
 		}
 		else if (drawer->Flags & VQADRWF_SETPAL) {
@@ -995,7 +995,7 @@ STATIC long PageFlip_MCGA(VQAHandle *vqa)
 
 			/* Notify the client of the palette change. */
 			if (config->EventHandler != NULL) {
-				config->EventHandler(vqa, VQAEVENT_PALETTE, (void *)drawer->Palette_24, (long)drawer->CurPalSize);
+				config->EventHandler(vqa, VQAEVENT_PALETTE, (void *)drawer->Palette_24, (int)drawer->CurPalSize);
 			}
 		}
 	}
@@ -1054,9 +1054,9 @@ STATIC long PageFlip_MCGA(VQAHandle *vqa)
 *
 ****************************************************************************/
 
-STATIC long DrawFrame_MCGABuf(VQAHandle *vqa)
+STATIC int DrawFrame_MCGABuf(VQAHandle *vqa)
 {
-	long rc;
+	int rc;
 	VQAHandleP *vqap;
 	VQADrawer *drawer;
 	VQAFrameNode *curframe;
@@ -1112,15 +1112,15 @@ STATIC long DrawFrame_MCGABuf(VQAHandle *vqa)
 *
 ****************************************************************************/
 
-STATIC long PageFlip_MCGABuf(VQAHandle *vqa)
+STATIC int PageFlip_MCGABuf(VQAHandle *vqa)
 {
 	VQAHandleP *vqap;
 	VQADrawer *drawer;
 	VQAFrameNode *curframe;
 	VQAConfig *config;
 	unsigned char *pal;
-	long palsize;
-	long slowpal;
+	int palsize;
+	int slowpal;
 
 	/* Derefernce commonly used data members for quicker access. */
 	vqap = (VQAHandleP *)vqa;
@@ -1150,7 +1150,7 @@ STATIC long PageFlip_MCGABuf(VQAHandle *vqa)
 
 			/* Notify the client of the palette change. */
 			if (config->EventHandler != NULL) {
-				config->EventHandler(vqa, VQAEVENT_PALETTE, (void *)pal, (long)palsize);
+				config->EventHandler(vqa, VQAEVENT_PALETTE, (void *)pal, (int)palsize);
 			}
 		} else if (drawer->Flags & VQADRWF_SETPAL) {
 			drawer->Flags &= ~VQADRWF_SETPAL;
@@ -1158,7 +1158,7 @@ STATIC long PageFlip_MCGABuf(VQAHandle *vqa)
 
 			if (config->EventHandler != NULL) {
 				config->EventHandler(vqa, VQAEVENT_PALETTE, (void *)drawer->Palette_24,
-						(long)drawer->CurPalSize);
+						(int)drawer->CurPalSize);
 			}
 		}
 	}
@@ -1238,7 +1238,7 @@ STATIC void __cdecl UnVQ_Nop(uint8_t *codebook, uint8_t *pointers,
 *
 ****************************************************************************/
 
-STATIC long PageFlip_Nop(VQAHandle *vqa)
+STATIC int PageFlip_Nop(VQAHandle *vqa)
 {
 	//shut up compiler warnings
 	vqa = vqa;

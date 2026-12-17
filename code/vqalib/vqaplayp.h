@@ -108,8 +108,8 @@ extern char ReqTag[];
  * size - Size of chunk.
  */
 typedef struct _ChunkHeader {
-	unsigned long id;
-	unsigned long size;
+	unsigned int id;
+	unsigned int size;
 } ChunkHeader;
 
 
@@ -126,8 +126,8 @@ typedef struct _ZAPHeader {
 } ZAPHeader;
 
 typedef struct _VQAClipper {
-	unsigned long Width;
-	unsigned long Height;
+	unsigned int Width;
+	unsigned int Height;
 } VQAClipper;
 
 
@@ -149,8 +149,8 @@ typedef struct _VQACBNode {
 	unsigned char     *Buffer;
 	struct _VQACBNode *Next;
 	struct _VQACBNode *Prev;
-	unsigned long     Flags;
-	unsigned long     CBOffset;
+	unsigned int     Flags;
+	unsigned int     CBOffset;
 	int               CodebookSize;
 } VQACBNode;
 
@@ -188,12 +188,12 @@ typedef struct _VQAFrameNode {
 	unsigned char        *Palette;
 	struct _VQAFrameNode *Next;
 	struct _VQAFrameNode *Prev;
-	unsigned long        Flags;
-	unsigned long        PrevFlags;
-	long                 FrameNum;
-	long                 PtrOffset;
-	long                 PalOffset;
-	long                 PaletteSize;
+	unsigned int        Flags;
+	unsigned int        PrevFlags;
+	int                 FrameNum;
+	int                 PtrOffset;
+	int                 PalOffset;
+	int                 PaletteSize;
 } VQAFrameNode;
 
 /* FrameNode flags */
@@ -245,16 +245,16 @@ typedef struct _VQALoader {
 	VQACBNode    *FullCB;
 	VQACBNode    *PrevCB;
 	VQAFrameNode *CurFrame;
-	long         NumPartialCB;
-	long         PartialCBSize;
+	int         NumPartialCB;
+	int         PartialCBSize;
 	int          CBSize;
-	long         CurFrameNum;
+	int         CurFrameNum;
 //	long         LastCBFrame;
-	long         LastFrameNum;
-	long         WaitsOnDrawer;
-	long         WaitsOnAudio;
-	long         FrameSize;
-	long         MaxFrameSize;
+	int         LastFrameNum;
+	int         WaitsOnDrawer;
+	int         WaitsOnAudio;
+	int         FrameSize;
+	int         MaxFrameSize;
 	ChunkHeader  CurChunkHdr;
 } VQALoader;
 
@@ -289,29 +289,29 @@ typedef struct _VQALoader {
  */
 typedef struct _VQADrawer {
 	VQAFrameNode  *CurFrame;
-	unsigned long Flags;
+	unsigned int Flags;
 //	DisplayInfo   *Display;
 	unsigned char *ImageBuf;
-	long          ImageWidth;
-	long          ImageHeight;
-	long          X1,Y1;//,X2,Y2;
-	long          ScreenOffset;
-	long          CurPalSize;
+	int          ImageWidth;
+	int          ImageHeight;
+	int          X1,Y1;//,X2,Y2;
+	int          ScreenOffset;
+	int          CurPalSize;
 	unsigned char Palette_24[768];
 	unsigned char Palette_15[512];
-	long          BlocksPerRow;
-	long          NumRows;
-	long          NumBlocks;
+	int          BlocksPerRow;
+	int          NumRows;
+	int          NumBlocks;
 //	long          MaskStart;
 //	long          MaskWidth;
 //	long          MaskHeight;
 //	long          LastTime;
 //	long          LastFrame;
-	long          LastFrameNum;
-	long          DesiredFrame;
+	int          LastFrameNum;
+	int          DesiredFrame;
 //	long          NumSkipped;
 //	long          WaitsOnFlipper;
-	long          WaitsOnLoader;
+	int          WaitsOnLoader;
 } VQADrawer;
 
 /* Drawer flags */
@@ -332,7 +332,7 @@ typedef struct _VQADrawer {
  */
 typedef struct _VQAFlipper {
 	VQAFrameNode *CurFrame;
-	long         LastFrameNum;
+	int         LastFrameNum;
 } VQAFlipper;
 
 
@@ -381,25 +381,25 @@ typedef struct _VQAFlipper {
  */
 typedef struct _VQAAudio {
 	unsigned char      *Buffer;
-	unsigned long      AudBufPos;
+	unsigned int      AudBufPos;
 	bool               *IsLoaded;
 	short              *BlockRepeats;
-	unsigned long      NumAudBlocks;
-	unsigned long      Block1;
-	unsigned long      Block2;
+	unsigned int      NumAudBlocks;
+	unsigned int      Block1;
+	unsigned int      Block2;
 	unsigned char      *TempBuf;
-	unsigned long      BufferOffset;
-	unsigned long      TempBufLen;
-	unsigned long      TempBufSize;
+	unsigned int      BufferOffset;
+	unsigned int      TempBufLen;
+	unsigned int      TempBufSize;
 	void              *HMIBuffer;
-	unsigned long      Flags;
-	unsigned long      PlayPosition;
-	unsigned long      BufferPosition;
+	unsigned int      Flags;
+	unsigned int      PlayPosition;
+	unsigned int      BufferPosition;
 
 	/// Unused
 	int                field_3C;
 
-	unsigned long      BytesPerSec;
+	unsigned int      BytesPerSec;
 	VQASOS             ADPCM_Info;
 } VQAAudio;
 
@@ -446,8 +446,8 @@ typedef struct _VQAAudio {
 #define VQAABUFF_ALTLOOP	(1<<2)	// use alternative loop buffer
 
 // Draw_Frame and Page_Flip functions must be this type
-typedef long (*VQAD_FUNC)(VQAHandle *vqa);
-typedef long (*VQAP_FUNC)(VQAHandle *vqa);
+typedef int (*VQAD_FUNC)(VQAHandle *vqa);
+typedef int (*VQAP_FUNC)(VQAHandle *vqa);
 
 struct VQA_Array_Data {
 	void			**Ptr;
@@ -457,7 +457,7 @@ struct VQA_Array_Data {
 struct VQALoopInfo {
 	struct HEADER {
 		unsigned short Count;
-		unsigned long Flags;
+		unsigned int Flags;
 		unsigned short Pad;
 	};
 	HEADER Header;
@@ -476,7 +476,7 @@ struct VQALoopInfo {
 struct VQAPaletteInfo {
 	struct HEADER {
 		unsigned short Count;
-		unsigned long Flags;
+		unsigned int Flags;
 		unsigned short Pad;
 	};
 	HEADER Header;
@@ -506,8 +506,8 @@ struct VQACodebookInfo {
 
 struct VQAMFCInfo {
 	struct HEADER {
-		unsigned long StaticCount;
-		unsigned long Count;
+		unsigned int StaticCount;
+		unsigned int Count;
 
 		/// Unused
 		int     field_8;
@@ -522,13 +522,13 @@ struct VQAMFCInfo {
 		 */
 		int     KeyFrame;
 
-		unsigned long ChunkID;
+		unsigned int ChunkID;
 		char    Pad[0x10];
 	};
 	DATA *StaticData;
 
 	struct TABLE {
-		unsigned long ChunkID;
+		unsigned int ChunkID;
 
 		/*
 		 * The period of this chunk type, in frames. It divides the frame buffer
@@ -548,7 +548,7 @@ struct VQAMFCInfo {
 	TABLE *Table;
 
 	struct DATA2 {
-		unsigned long Count;
+		unsigned int Count;
 
 		/*
 		 * The ring buffer write cursor. It picks the slot the next chunk of this
@@ -558,8 +558,8 @@ struct VQAMFCInfo {
 
 		struct DATA {
 			char    *Buffer;
-			unsigned long Size;
-			long Frame;
+			unsigned int Size;
+			int Frame;
 		};
 		DATA *Data;
 	};
@@ -568,7 +568,7 @@ struct VQAMFCInfo {
 
 struct VQAMSCInfo {
 	struct HEADER {
-		unsigned long Count;
+		unsigned int Count;
 
 		/// Unused
 		int     field_4;
@@ -576,7 +576,7 @@ struct VQAMSCInfo {
 	HEADER Header;
 
 	struct TABLE {
-		unsigned long ChunkID;
+		unsigned int ChunkID;
 
 		/*
 		 * The size in bytes of one entry's buffer. Note that this sits one slot
@@ -591,7 +591,7 @@ struct VQAMSCInfo {
 	TABLE *Table;
 
 	struct DATA2 {
-		unsigned long Count;
+		unsigned int Count;
 
 		/*
 		 * The ring buffer write cursor. It picks the slot the next chunk of this
@@ -601,8 +601,8 @@ struct VQAMSCInfo {
 
 		struct DATA {
 			char    *Buffer;
-			unsigned long Size;
-			long Frame;
+			unsigned int Size;
+			int Frame;
 		};
 		DATA *Data;
 	};
@@ -646,7 +646,7 @@ typedef struct _VQAHandleP {
 	void *			ImageBuf;
 	unsigned short	ColorMode;
 	unsigned short	FrameRate;
-	long			NumFrames;
+	int			NumFrames;
 	int				LoadedFrames;
 	int				DrawnFrames;
 	int				SkippedFrames;
@@ -704,8 +704,8 @@ typedef struct _VQAHandleP {
 	/// Unused
 	int				field_14C;
 
-	unsigned long	Flags;
-	unsigned long	AltBufferFlags;
+	unsigned int	Flags;
+	unsigned int	AltBufferFlags;
 	void *			AltImageBuf;
 	int				AltImageWidth;
 	int				AltImageHeight;
@@ -722,10 +722,10 @@ typedef struct _VQAHandleP {
 	VQAMSCInfo		MSCInfo;
 	VQACodebookInfo CodebookInfo;
 	VQAPaletteInfo	PaletteInfo;
-	long			*Foff;
-	long			Max_CB_Size;
-	long			Max_Ptr_Size;
-	long			Max_Pal_Size;
+	int			*Foff;
+	int			Max_CB_Size;
+	int			Max_Ptr_Size;
+	int			Max_Pal_Size;
 	int				CBBufferSize;
 	int				PtrBufferSize;
 	VQAD_FUNC		Draw_Frame;
@@ -759,33 +759,33 @@ typedef struct _VQAHandleP {
  *-------------------------------------------------------------------------*/
 
 /* Loader/Drawer system. */
-long VQA_LoadFrame(VQAHandle *vqa);
-long VQA_Configure_Drawer(VQAHandleP *vqap);
-long User_Update(VQAHandle *vqa);
+int VQA_LoadFrame(VQAHandle *vqa);
+int VQA_Configure_Drawer(VQAHandleP *vqap);
+int User_Update(VQAHandle *vqa);
 
 /* Timer system. */
-void VQA_SetTimer(VQAHandleP *vqap, long time);
-void VQA_StepTimer(VQAHandleP *vqap, long step);
-unsigned long VQA_GetTime(VQAHandleP *vqap);
-unsigned long VQA_GetMovieTime(VQAHandle *vqa);
+void VQA_SetTimer(VQAHandleP *vqap, int time);
+void VQA_StepTimer(VQAHandleP *vqap, int step);
+unsigned int VQA_GetTime(VQAHandleP *vqap);
+unsigned int VQA_GetMovieTime(VQAHandle *vqa);
 
 /* Audio system. */
 #if(VQAAUDIO_ON)
-long VQA_OpenAudio(VQAHandleP *vqap);
+int VQA_OpenAudio(VQAHandleP *vqap);
 void VQA_CloseAudio(VQAHandleP *vqap);
 void VQA_StartAudio(VQAHandleP *vqap);
 void VQA_PauseAudio(VQAHandleP *vqap);
 void VQA_StopAudio(VQAHandleP *vqap);
-long CopyAudio(VQAHandleP *vqap);
-long __cdecl VQA_AudioFillCallback(VQAHandleP *vqap);
-long __cdecl VQA_AudioDoneCallback(VQAHandleP *vqap, void *);
+int CopyAudio(VQAHandleP *vqap);
+int __cdecl VQA_AudioFillCallback(VQAHandleP *vqap);
+int __cdecl VQA_AudioDoneCallback(VQAHandleP *vqap, void *);
 #endif
 
 /* Debugging system. */
 void VQA_InitMono(VQAHandleP *vqap);
 void VQA_UpdateMono(VQAHandleP *vqap);
 
-long AllocBuffers(VQAHandleP *vqap);
+int AllocBuffers(VQAHandleP *vqap);
 void FreeBuffers(VQAHandleP *vqap);
 
 #endif /* VQAPLAYP_H */

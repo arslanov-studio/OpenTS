@@ -86,9 +86,9 @@ enum {
 //==========================================================================
 
 struct VQACacheHeader {
-	unsigned long	file_size;
-	unsigned long	file_offset;
-	unsigned long	file_buffer_pos;
+	unsigned int	file_size;
+	unsigned int	file_offset;
+	unsigned int	file_buffer_pos;
 	unsigned char	*file_buffer;
 };
 
@@ -136,7 +136,7 @@ class VQAClass
 		void Close_And_Free_VQA(void);
 		void Reset_VQA(void);
 		bool Set_Draw_Buffer(void * buffer, int buffer_width, int buffer_height, int x_offset = 0, int y_offset = 0);
-		long Cache_VQA(unsigned long bytes_to_cache);
+		int Cache_VQA(unsigned int bytes_to_cache);
 
 		int Get_Desired_Color_Mode(void);
 		void Set_Primary_Color_Mode(int mode);
@@ -156,9 +156,9 @@ class VQAClass
 		bool Is_Paused(void) const { return(IsPaused); }
 		void Set_Pause_On_Focus_Loss(bool pause) { PauseOnFocusLoss = pause; }
 
-		long CCFileHandler(long action, void * buffer, long nbytes);
-		long MixFileHandler(long action, void * buffer, long nbytes);
-		long CacheHandler(long action, void * buffer, long nbytes);
+		int CCFileHandler(int action, void * buffer, int nbytes);
+		int MixFileHandler(int action, void * buffer, int nbytes);
+		int CacheHandler(int action, void * buffer, int nbytes);
 
 		/*=========================================================================*/
 		/* Private functions.                                                      */

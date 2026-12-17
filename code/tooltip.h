@@ -114,7 +114,7 @@ class ToolTipManager
 
 		// When the last tooltip went away, while WasShown is set.
 		bool WasShown;
-		unsigned long HiddenAt;
+		unsigned int HiddenAt;
 
 		// The tooltip a click or its lifetime took down; it stays hidden until the mouse leaves its region.
 		bool IsDismissed;
@@ -122,7 +122,7 @@ class ToolTipManager
 
 		// The time Service next acts, while TimerRunning is set.
 		bool TimerRunning;
-		unsigned long TimerDue;
+		unsigned int TimerDue;
 
 		/*
 		 * If this manager is allowed to display tooltips, then this flag will be true. A

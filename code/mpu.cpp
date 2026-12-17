@@ -151,8 +151,8 @@ void Reset_Float_State(void)
 // # of MHz to allow samplings to deviate from average of samplings.
 #define TOLERANCE			1
 
-static unsigned long TSC_Low;
-static unsigned long TSC_High;
+static unsigned int TSC_Low;
+static unsigned int TSC_High;
 
 /// <summary>
 /// Samples the processor's time stamp counter.
@@ -164,8 +164,8 @@ void RDTSC(void)
 {
 	unsigned long long const stamp = __rdtsc();
 
-	TSC_Low = (unsigned long)(stamp & 0xFFFFFFFF);
-	TSC_High = (unsigned long)(stamp >> 32);
+	TSC_Low = (unsigned int)(stamp & 0xFFFFFFFF);
+	TSC_High = (unsigned int)(stamp >> 32);
 }
 
 
@@ -242,7 +242,7 @@ int Get_RDTSC_CPU_Speed(void)
 			QueryPerformanceCounter(&t1);
 		}
 
-		stamp0 = (unsigned long)(__rdtsc() & 0xFFFFFFFF);
+		stamp0 = (unsigned int)(__rdtsc() & 0xFFFFFFFF);
 
 		t0.LowPart = t1.LowPart;		// Reset Initial Time
 		t0.HighPart = t1.HighPart;
@@ -255,7 +255,7 @@ int Get_RDTSC_CPU_Speed(void)
 			QueryPerformanceCounter(&t1);
 		}
 
-		stamp1 = (unsigned long)(__rdtsc() & 0xFFFFFFFF);
+		stamp1 = (unsigned int)(__rdtsc() & 0xFFFFFFFF);
 
 
 		cycles = stamp1 - stamp0;					// # of cycles passed between reads

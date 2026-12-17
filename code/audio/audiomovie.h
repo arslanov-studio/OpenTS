@@ -21,17 +21,17 @@ struct AhandleInitParams
 	unsigned short SampleRate;
 	unsigned char Channels;
 	unsigned char BitsPerSample;
-	unsigned long Flags;
+	unsigned int Flags;
 	void * Callback1;
 	void * Callback2;
 };
 
-typedef long (__cdecl * AHANDLE_CALLBACK_1)(VQAHandle * vqa);
-typedef long (__cdecl * AHANDLE_CALLBACK_2)(VQAHandle * vqa, void * buffer);
+typedef int (__cdecl * AHANDLE_CALLBACK_1)(VQAHandle * vqa);
+typedef int (__cdecl * AHANDLE_CALLBACK_2)(VQAHandle * vqa, void * buffer);
 
-unsigned long __cdecl Simple_Timer_Callback_Audio_Handler(VQAHandle * vqa);
-unsigned long __cdecl Timer_Callback_Audio_Handler(VQAHandle * vqa);
+unsigned int __cdecl Simple_Timer_Callback_Audio_Handler(VQAHandle * vqa);
+unsigned int __cdecl Timer_Callback_Audio_Handler(VQAHandle * vqa);
 
-long __cdecl Lock_Audio_Handler(void);
-long __cdecl Unlock_Audio_Handler(void);
-intptr_t __cdecl Stream_Audio_Handler(VQAHandle * vqa, long action, void * buffer, long nbytes);
+int __cdecl Lock_Audio_Handler(void);
+int __cdecl Unlock_Audio_Handler(void);
+intptr_t __cdecl Stream_Audio_Handler(VQAHandle * vqa, int action, void * buffer, int nbytes);

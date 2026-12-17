@@ -119,7 +119,7 @@ DSurface::DSurface(int width, int height) :
 	 */
 	struct {
 		BITMAPINFOHEADER Header;
-		unsigned long Masks[3];
+		unsigned int Masks[3];
 	} info;
 
 	memset(&info, 0, sizeof(info));

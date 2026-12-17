@@ -136,7 +136,7 @@ extern void __cdecl Pack_2_Plane(void *buffer, void * pageptr, int planebit);
 /* The following prototypes are for the file: LCWCOMP.ASM						*/
 /*=========================================================================*/
 
-extern unsigned long __cdecl LCW_Compress(void *source, void *dest, unsigned long length);
+extern unsigned int __cdecl LCW_Compress(void *source, void *dest, unsigned int length);
 
 #ifdef __cplusplus
 }

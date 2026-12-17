@@ -73,69 +73,69 @@
  * PRIVATE DECLARATIONS
  *-------------------------------------------------------------------------*/
 
-long Load_FINF(VQAHandleP *vqap, unsigned long iffsize);
-long Load_CINF(VQAHandleP *vqap);
-long Load_PINF(VQAHandleP *vqap);
-long Load_LINF(VQAHandleP *vqap);
-long Load_CLIP(VQAHandleP *vqap, unsigned long iffsize);
-long Load_MFCI(VQAHandleP *vqap);
+int Load_FINF(VQAHandleP *vqap, unsigned int iffsize);
+int Load_CINF(VQAHandleP *vqap);
+int Load_PINF(VQAHandleP *vqap);
+int Load_LINF(VQAHandleP *vqap);
+int Load_CLIP(VQAHandleP *vqap, unsigned int iffsize);
+int Load_MFCI(VQAHandleP *vqap);
 
-long Load_MSCI(VQAHandleP *vqap);
+int Load_MSCI(VQAHandleP *vqap);
 
-_STATIC long Load_VQF(VQAHandleP *vqap, unsigned long frame_iffsize, char flags);
-_STATIC long Load_CBF0(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_CBFZ(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_CBP0(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_CBPZ(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_CPL0(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_CPLZ(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_VPT0(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_VPTZ(VQAHandleP *vqap, unsigned long iffsize);
+_STATIC int Load_VQF(VQAHandleP *vqap, unsigned int frame_iffsize, char flags);
+_STATIC int Load_CBF0(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_CBFZ(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_CBP0(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_CBPZ(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_CPL0(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_CPLZ(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_VPT0(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_VPTZ(VQAHandleP *vqap, unsigned int iffsize);
 
 #if(VQAAUDIO_ON)
-_STATIC long Load_SND0(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_SND1(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_SND2(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_SN2J(VQAHandleP *vqap, unsigned long iffsize);
+_STATIC int Load_SND0(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_SND1(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_SND2(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_SN2J(VQAHandleP *vqap, unsigned int iffsize);
 #endif
 
-_STATIC long Load_LINH(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_LIND(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_CINH(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_CIND(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_PINH(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_PIND(VQAHandleP *vqap, unsigned long iffsize);
+_STATIC int Load_LINH(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_LIND(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_CINH(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_CIND(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_PINH(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_PIND(VQAHandleP *vqap, unsigned int iffsize);
 
-_STATIC long Load_MSCH(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_MSCT(VQAHandleP *vqap, unsigned long iffsize);
+_STATIC int Load_MSCH(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_MSCT(VQAHandleP *vqap, unsigned int iffsize);
 
-_STATIC long Load_MFCH(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_MFCD(VQAHandleP *vqap, unsigned long iffsize);
-_STATIC long Load_MFCT(VQAHandleP *vqap, unsigned long iffsize);
+_STATIC int Load_MFCH(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_MFCD(VQAHandleP *vqap, unsigned int iffsize);
+_STATIC int Load_MFCT(VQAHandleP *vqap, unsigned int iffsize);
 
-_STATIC long VQA_GetCodebookSize(VQAHandleP *vqap, long framenum);
-_STATIC long VQA_MFCIPrepare(VQAHandleP *vqap, unsigned long index);
-_STATIC long VQA_MFCICalcCount(VQAHandleP *vqap, unsigned long chunkid, long count, unsigned long value);
-_STATIC VQABool VQA_MFCISpansLoop(VQAHandleP *vqap, unsigned long chunkid, unsigned long value);
+_STATIC int VQA_GetCodebookSize(VQAHandleP *vqap, int framenum);
+_STATIC int VQA_MFCIPrepare(VQAHandleP *vqap, unsigned int index);
+_STATIC int VQA_MFCICalcCount(VQAHandleP *vqap, unsigned int chunkid, int count, unsigned int value);
+_STATIC VQABool VQA_MFCISpansLoop(VQAHandleP *vqap, unsigned int chunkid, unsigned int value);
 
-_STATIC long VQA_MSCIPrepare(VQAHandleP *vqap, unsigned long index);
-_STATIC long VQA_MSCIReadData(VQAHandleP *vqap, unsigned long iffsize, long index);
+_STATIC int VQA_MSCIPrepare(VQAHandleP *vqap, unsigned int index);
+_STATIC int VQA_MSCIReadData(VQAHandleP *vqap, unsigned int iffsize, int index);
 
-_STATIC long VQA_MFCIIndexFromChunkID(VQAHandleP *vqap, unsigned long chunkid);
-_STATIC long VQA_MFCIReadData(VQAHandleP *vqap, unsigned long iffsize, long index);
-_STATIC long VQA_MSCIIndexFromChunkID(VQAHandleP *vqap, unsigned long chunkid);
+_STATIC int VQA_MFCIIndexFromChunkID(VQAHandleP *vqap, unsigned int chunkid);
+_STATIC int VQA_MFCIReadData(VQAHandleP *vqap, unsigned int iffsize, int index);
+_STATIC int VQA_MSCIIndexFromChunkID(VQAHandleP *vqap, unsigned int chunkid);
 
-_STATIC long VQA_GetPaletteFrameRange(VQAHandleP *vqap, long framenum, long * first_frame, long * last_frame);
-_STATIC long VQA_SeekLoop(VQAHandleP *vqap, long framenum, long flags);
-_STATIC long VQA_GetCodebookFrameRange(VQAHandleP *vqap, long framenum, long *first_frame, long *last_frame);
-VQABool VQA_IsFrameStartOfLoop(VQAHandleP *vqap, long framenum);
-long VQA_ReloadPalette(VQAHandleP *vqap, long framenum, int force);
-_STATIC long VQA_LoadLoop(VQAHandleP *vqap, long framenum);
+_STATIC int VQA_GetPaletteFrameRange(VQAHandleP *vqap, int framenum, int * first_frame, int * last_frame);
+_STATIC int VQA_SeekLoop(VQAHandleP *vqap, int framenum, int flags);
+_STATIC int VQA_GetCodebookFrameRange(VQAHandleP *vqap, int framenum, int *first_frame, int *last_frame);
+VQABool VQA_IsFrameStartOfLoop(VQAHandleP *vqap, int framenum);
+int VQA_ReloadPalette(VQAHandleP *vqap, int framenum, int force);
+_STATIC int VQA_LoadLoop(VQAHandleP *vqap, int framenum);
 
-intptr_t __cdecl Memory_VQA_Stream_Handler(VQAHandle *vqa, long action, void *buffer, long nbytes);
-_STATIC long VQA_LoadFrame_Internal(VQAHandleP *vqap, long flags);
+intptr_t __cdecl Memory_VQA_Stream_Handler(VQAHandle *vqa, int action, void *buffer, int nbytes);
+_STATIC int VQA_LoadFrame_Internal(VQAHandleP *vqap, int flags);
 
-long VQA_SeekGroup(VQAHandleP *vqap, long framenum, long groupsize, VQABool preloadaudio, VQABool reset_state, VQABool &skipcodebook);
+int VQA_SeekGroup(VQAHandleP *vqap, int framenum, int groupsize, VQABool preloadaudio, VQABool reset_state, VQABool &skipcodebook);
 
 
 /****************************************************************************
@@ -175,7 +175,7 @@ long VQA_SeekGroup(VQAHandleP *vqap, long framenum, long groupsize, VQABool prel
 *     Error - 0 if successful or VQAERR_??? error code.
 *
 ****************************************************************************/
-long VQA_LoadFrame(VQAHandleP *vqap, long flags)
+int VQA_LoadFrame(VQAHandleP *vqap, int flags)
 {
 	VQAConfig *config;
 	VQALoader *loader;
@@ -193,11 +193,11 @@ long VQA_LoadFrame(VQAHandleP *vqap, long flags)
 	bool restore_handler;
 
 	oldhandler = NULL;
-	long foffset = 0;
+	int foffset = 0;
 
 	config = &vqap->Config;
 	loader = &vqap->Loader;
-	long *foff = vqap->Foff;
+	int *foff = vqap->Foff;
 	frame = loader->CurFrameNum;
 
 
@@ -302,28 +302,28 @@ long VQA_LoadFrame(VQAHandleP *vqap, long flags)
 #pragma pack(push,1)
 struct VQASN2J {
 	short index;
-	long  predicted;
+	int  predicted;
 	short index2;
-	long  predicted2;
+	int  predicted2;
 };
 static_assert(sizeof(VQASN2J) == 12, "the SN2J chunk is 12 bytes on disk");
 #pragma pack(pop)
 
 
-long VQA_LoadFrame_Internal(VQAHandleP *vqap, long flags)
+int VQA_LoadFrame_Internal(VQAHandleP *vqap, int flags)
 {
 	VQAConfig     *config;
 	VQALoader     *loader;
 	VQADrawer     *drawer;
 	VQAFrameNode  *curframe;
 	ChunkHeader   *chunk;
-	static unsigned long iffsize;
+	static unsigned int iffsize;
 
 	VQABool      frame_loaded = 0;
 	VQABool      loop_loaded = 0;
 
 
-	long          rc;
+	int          rc;
 
 	/* Dereference commonly used data members for quicker access. */
 	config = &vqap->Config;
@@ -339,8 +339,8 @@ long VQA_LoadFrame_Internal(VQAHandleP *vqap, long flags)
 	if (config->OptionFlags & VQAOPTF_LOOPS) {
 		if (vqap->LoopIterations > 0 || vqap->LoopIterations == -1) {
 			if (loader->CurFrameNum > vqap->LoopEndFrameMode2) {
-				long endjump = vqap->LoopEndFrameJump;
-				long end2 = vqap->LoopEndFrameMode2;
+				int endjump = vqap->LoopEndFrameJump;
+				int end2 = vqap->LoopEndFrameMode2;
 
 				/* Stash StopFrame in the (dead past this point) flags
 				 * parameter while we rewind. */
@@ -799,7 +799,7 @@ long VQA_LoadFrame_Internal(VQAHandleP *vqap, long flags)
 			 * chunk tables first.
 			 */
 			default: {
-				long index = VQA_MFCIIndexFromChunkID(vqap, chunk->id);
+				int index = VQA_MFCIIndexFromChunkID(vqap, chunk->id);
 				if (index >= 0) {
 					if (VQA_MFCIReadData(vqap, iffsize, index) != VQAERR_NONE) {
 						return(VQAERR_READ);
@@ -872,12 +872,12 @@ long VQA_LoadFrame_Internal(VQAHandleP *vqap, long flags)
 }
 
 
-long PrimeBuffers(VQAHandle *vqa)
+int PrimeBuffers(VQAHandle *vqa)
 {
 	VQAHandleP *vqap;
 	VQAConfig *config;
-	long rc;
-	long i;
+	int rc;
+	int i;
 
 	vqap = ((VQAHandleP *)vqa);
 	config = &((VQAHandleP *)vqa)->Config;
@@ -899,11 +899,11 @@ long PrimeBuffers(VQAHandle *vqa)
 /// Fetches the multi-frame chunk table entry that handles the given chunk ID.
 /// </summary>
 /// <returns>Returns with the index of the matching table entry, or -1 if the chunk is not a multi-frame chunk.</returns>
-long VQA_MFCIIndexFromChunkID(VQAHandleP *vqap, unsigned long chunkid)
+int VQA_MFCIIndexFromChunkID(VQAHandleP *vqap, unsigned int chunkid)
 {
 	VQAMFCInfo::TABLE *table = vqap->MFCInfo.Table;
-	unsigned long count = vqap->MFCInfo.Header.Count;
-	for (unsigned long i = 0; i < count; i++) {
+	unsigned int count = vqap->MFCInfo.Header.Count;
+	for (unsigned int i = 0; i < count; i++) {
 		if (chunkid == table[i].ChunkID) {
 			return(i);
 		}
@@ -921,14 +921,14 @@ long VQA_MFCIIndexFromChunkID(VQAHandleP *vqap, unsigned long chunkid)
 /// <param name="iffsize">Size of IFF chunk.</param>
 /// <param name="index">Index of the multi-frame chunk table entry to read into.</param>
 /// <returns>Returns with VQAERR_NONE if successful, or a VQAERR_??? error code.</returns>
-long VQA_MFCIReadData(VQAHandleP *vqap, unsigned long iffsize, long index)
+int VQA_MFCIReadData(VQAHandleP *vqap, unsigned int iffsize, int index)
 {
 	void *buf;
 	VQALoader *loader;
 	VQAMFCInfo::DATA2 *data2;
 	VQAConfig *config;
-	unsigned long padsize;
-	unsigned long write_index;
+	unsigned int padsize;
+	unsigned int write_index;
 
 
 	loader = &vqap->Loader;
@@ -963,13 +963,13 @@ long VQA_MFCIReadData(VQAHandleP *vqap, unsigned long iffsize, long index)
 /// Fetches the multi-stream chunk table entry that handles the given chunk ID.
 /// </summary>
 /// <returns>Returns with the index of the matching table entry, or -1 if the chunk is not a multi-stream chunk.</returns>
-long VQA_MSCIIndexFromChunkID(VQAHandleP *vqap, unsigned long chunkid)
+int VQA_MSCIIndexFromChunkID(VQAHandleP *vqap, unsigned int chunkid)
 {
 	VQAMSCInfo *info = &vqap->MSCInfo;
 	VQAMSCInfo::HEADER *infohdr = &info->Header;
 	VQAMSCInfo::TABLE *table = info->Table;
-	unsigned long count = infohdr->Count;
-	for (unsigned long i = 0; i < count; i++) {
+	unsigned int count = infohdr->Count;
+	for (unsigned int i = 0; i < count; i++) {
 		if (chunkid == table[i].ChunkID) {
 			return(i);
 		}
@@ -988,14 +988,14 @@ long VQA_MSCIIndexFromChunkID(VQAHandleP *vqap, unsigned long chunkid)
 /// <param name="iffsize">Size of IFF chunk.</param>
 /// <param name="index">Index of the multi-stream chunk table entry to read into.</param>
 /// <returns>Returns with VQAERR_NONE if successful, or a VQAERR_??? error code.</returns>
-long VQA_MSCIReadData(VQAHandleP *vqap, unsigned long iffsize, long index)
+int VQA_MSCIReadData(VQAHandleP *vqap, unsigned int iffsize, int index)
 {
 	VQAConfig *config;
 	VQALoader *loader;
-	unsigned long padsize;
+	unsigned int padsize;
 
 	VQAMSCInfo::DATA2 *data2;
-	unsigned long write_index;
+	unsigned int write_index;
 	void *buf;
 
 	VQAMSCInfo *info = &vqap->MSCInfo;
@@ -1034,7 +1034,7 @@ long VQA_MSCIReadData(VQAHandleP *vqap, unsigned long iffsize, long index)
 /// rebuilt, since playback can arrive at a loop start from anywhere in the movie.
 /// </summary>
 /// <returns>Returns with true if the frame begins a loop.</returns>
-VQABool VQA_IsFrameStartOfLoop(VQAHandleP *vqap, long framenum)
+VQABool VQA_IsFrameStartOfLoop(VQAHandleP *vqap, int framenum)
 {
 	int i;
 	int count;
@@ -1059,19 +1059,19 @@ VQABool VQA_IsFrameStartOfLoop(VQAHandleP *vqap, long framenum)
 }
 
 
-long VQA_SeekLoop(VQAHandleP *vqap, long framenum, long flags)
+int VQA_SeekLoop(VQAHandleP *vqap, int framenum, int flags)
 {
-	long rc = VQAERR_NONE;
+	int rc = VQAERR_NONE;
 	VQAConfig *config;
 	VQALoopCache *cache;
 	bool needs_seek = false;
-	long *foff;
+	int *foff;
 
 	cache = &vqap->LoopCache;
 	foff = vqap->Foff;
 
 	if ((vqap->AltBufferFlags & VQAABUFF_ALTLOOP) && framenum == cache->Min && cache->Bytes != 0) {
-		if (cache->FileOffset + cache->Bytes <= (long)VQAFRAME_OFFSET(foff[vqap->LoopEndFrameMode2])) {
+		if (cache->FileOffset + cache->Bytes <= (int)VQAFRAME_OFFSET(foff[vqap->LoopEndFrameMode2])) {
 			needs_seek = true;
 		}
 		cache->Offset = 0;
@@ -1103,14 +1103,14 @@ long VQA_SeekLoop(VQAHandleP *vqap, long framenum, long flags)
 /// <param name="first_frame">Receives the first frame of the span. May be NULL.</param>
 /// <param name="last_frame">Receives the last frame of the span. May be NULL.</param>
 /// <returns>Returns with the index of the palette entry covering the frame.</returns>
-long VQA_GetPaletteFrameRange(VQAHandleP *vqap, long framenum, long * first_frame, long * last_frame)
+int VQA_GetPaletteFrameRange(VQAHandleP *vqap, int framenum, int * first_frame, int * last_frame)
 {
 	VQAPaletteInfo::DATA *data = vqap->PaletteInfo.Data;
 	int count = vqap->PaletteInfo.Header.Count;
 	unsigned int idx1;
 	unsigned int idx2;
-	long cur_frame;
-	long prev_frame;
+	int cur_frame;
+	int prev_frame;
 	int findex = 0;
 	bool found = false;
 
@@ -1155,21 +1155,21 @@ long VQA_GetPaletteFrameRange(VQAHandleP *vqap, long framenum, long * first_fram
 /// </summary>
 /// <param name="framenum">The frame whose palette is required.</param>
 /// <param name="force">Non-zero to force a full reload rather than reloading only when the palette has changed.</param>
-long VQA_ReloadPalette(VQAHandleP *vqap, long framenum, int force)
+int VQA_ReloadPalette(VQAHandleP *vqap, int framenum, int force)
 {
 	VQALoader *loader;
 	VQAFrameNode *curframe;
 	VQAConfig *config;
 
-	long rc = -1;
+	int rc = -1;
 
 	loader = &vqap->Loader;
 	curframe = loader->CurFrame;
 	config = &vqap->Config;
 
 
-	long pal_frame;
-	long last_pal_frame;
+	int pal_frame;
+	int last_pal_frame;
 	int i;
 
 	if ( framenum > vqap->StopFrame || vqap->Foff == NULL) {
@@ -1248,7 +1248,7 @@ long VQA_ReloadPalette(VQAHandleP *vqap, long framenum, int force)
 /// <param name="reset_state">Should the loader and audio state be reset before seeking?</param>
 /// <param name="skipcodebook">Set true if the full codebook is already valid, so that the caller may skip codebook assembly.</param>
 /// <returns>Returns with VQAERR_NONE if successful, or a VQAERR_??? error code.</returns>
-long VQA_SeekGroup(VQAHandleP *vqap, long framenum, long groupsize, VQABool preloadaudio, VQABool reset_state, VQABool &skipcodebook)
+int VQA_SeekGroup(VQAHandleP *vqap, int framenum, int groupsize, VQABool preloadaudio, VQABool reset_state, VQABool &skipcodebook)
 {
 	//VQAHandleP   *vqap;
 	VQALoader    *loader;
@@ -1257,8 +1257,8 @@ long VQA_SeekGroup(VQAHandleP *vqap, long framenum, long groupsize, VQABool prel
 	VQAFrameNode *frame;
 	VQACBNode    *curcb;
 	VQAConfig    *config;
-	long         group;
-	long         i;
+	int         group;
+	int         i;
 
 	#if(VQAAUDIO_ON)
 	VQAAudio     *audio;;
@@ -1271,14 +1271,14 @@ long VQA_SeekGroup(VQAHandleP *vqap, long framenum, long groupsize, VQABool prel
 	unsigned int rc;
 	bool bool2;
 	int loadflags;
-	long group_end;
-	long group_start;
+	int group_end;
+	int group_start;
 #define VQA_GROUP_START group_start
 #define VQA_GROUP_END group_end
 	int group_index;
 	int last_group_index;
 	VQABool cb_valid;
-	long audio_start;
+	int audio_start;
 
 	/* Dereference commonly used data members for quick access. */
 	//vqap = (VQAHandleP *)vqa;
@@ -1374,7 +1374,7 @@ long VQA_SeekGroup(VQAHandleP *vqap, long framenum, long groupsize, VQABool prel
 			audpreload = header->AudioPreload;
 			if ((header->Flags & VQAHDF_SNDJUMP) == 0 && audpreload == 0)
 			{
-				audpreload = (long)(bytes_per_sec / 2);
+				audpreload = (int)(bytes_per_sec / 2);
 			}
 
 			if ( preloadaudio && audpreload > 0 )
@@ -1479,7 +1479,7 @@ long VQA_SeekGroup(VQAHandleP *vqap, long framenum, long groupsize, VQABool prel
 			/* Load frames up to the target frame collecting partial codebooks
 			 * along the way.
 			 */
-			long loadframe = loader->CurFrameNum;
+			int loadframe = loader->CurFrameNum;
 			for (i = 0; i < (framenum - group); i++) {
 
 				if (reset_state) {
@@ -1537,14 +1537,14 @@ long VQA_SeekGroup(VQAHandleP *vqap, long framenum, long groupsize, VQABool prel
 /// </summary>
 /// <param name="framenum">The loop start frame to rewind to.</param>
 /// <returns>Returns with VQAERR_NONE if successful, or a VQAERR_??? error code.</returns>
-_STATIC long VQA_LoadLoop(VQAHandleP *vqap, long framenum)
+_STATIC int VQA_LoadLoop(VQAHandleP *vqap, int framenum)
 {
 	VQALoader *loader;
 	VQAHeader *header;
 	VQAConfig *config;
 
 
-	long rc = VQAERR_NONE;
+	int rc = VQAERR_NONE;
 	VQABool skipcodebook = false;
 
 	loader = &vqap->Loader;
@@ -1574,7 +1574,7 @@ _STATIC long VQA_LoadLoop(VQAHandleP *vqap, long framenum)
 	loader->CurFrameNum = framenum;
 	if (rc == VQAERR_NONE) {
 
-		long flags = VQALOADF_NOLFR;
+		int flags = VQALOADF_NOLFR;
 		if (skipcodebook) {
 			flags |= VQALOADF_NOFCB;
 		}
@@ -1610,13 +1610,13 @@ _STATIC long VQA_LoadLoop(VQAHandleP *vqap, long framenum)
 *
 ****************************************************************************/
 
-long Load_VQF(VQAHandleP *vqap, unsigned long frame_iffsize, char flags)
+int Load_VQF(VQAHandleP *vqap, unsigned int frame_iffsize, char flags)
 {
 	VQAFrameNode  *curframe;
 	ChunkHeader   *chunk;
-	unsigned long iffsize;
-	unsigned long framesize;
-	unsigned long bytes_loaded = 0;
+	unsigned int iffsize;
+	unsigned int framesize;
+	unsigned int bytes_loaded = 0;
 	VQADrawer     *drawer;
 	VQAConfig     *config;
 	int skip;
@@ -1837,7 +1837,7 @@ long Load_VQF(VQAHandleP *vqap, unsigned long frame_iffsize, char flags)
 }
 
 
-long Load_CLIP(VQAHandleP *vqap, unsigned long iffsize)
+int Load_CLIP(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->Clipper, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -1846,9 +1846,9 @@ long Load_CLIP(VQAHandleP *vqap, unsigned long iffsize)
 }
 
 
-long Load_LINF(VQAHandleP *vqap)
+int Load_LINF(VQAHandleP *vqap)
 {
-	unsigned long iffsize;
+	unsigned int iffsize;
 	ChunkHeader chunk;
 	VQAConfig *config;
 
@@ -1869,7 +1869,7 @@ long Load_LINF(VQAHandleP *vqap)
 
 	if (vqap->LoopInfo.Header.Count > 0) {
 
-		long size = (unsigned short)vqap->LoopInfo.Header.Count * sizeof(VQALoopInfo::DATA);
+		int size = (unsigned short)vqap->LoopInfo.Header.Count * sizeof(VQALoopInfo::DATA);
 		vqap->LoopInfo.Data = (VQALoopInfo::DATA *)config->MemoryHandler((VQAHandle *)vqap, VQAMEM_ALLOC, 0, size);
 		if (vqap->LoopInfo.Data == NULL) {
 			return(VQAERR_NOMEM);
@@ -1896,7 +1896,7 @@ long Load_LINF(VQAHandleP *vqap)
 }
 
 
-long Load_LINH(VQAHandleP *vqap, unsigned long iffsize)
+int Load_LINH(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->LoopInfo.Header, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -1905,7 +1905,7 @@ long Load_LINH(VQAHandleP *vqap, unsigned long iffsize)
 }
 
 
-long Load_LIND(VQAHandleP *vqap, unsigned long iffsize)
+int Load_LIND(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->LoopInfo.Data, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -1914,13 +1914,13 @@ long Load_LIND(VQAHandleP *vqap, unsigned long iffsize)
 }
 
 
-long Load_MFCI(VQAHandleP *vqap)
+int Load_MFCI(VQAHandleP *vqap)
 {
 	ChunkHeader chunk;
 	VQAConfig *config;
-	long size;
-	unsigned long count;
-	unsigned long iffsize;
+	int size;
+	unsigned int count;
+	unsigned int iffsize;
 
 	config = &vqap->Config;
 
@@ -2000,8 +2000,8 @@ long Load_MFCI(VQAHandleP *vqap)
 		config->MemoryHandler((VQAHandle *)vqap, VQAMEM_LOCK, vqap->MFCInfo.Data2, size);
 		vqap->MemUsed += size;
 
-		for (unsigned long i = 0; i < count; i++) {
-			long rc = VQA_MFCIPrepare(vqap, i);
+		for (unsigned int i = 0; i < count; i++) {
+			int rc = VQA_MFCIPrepare(vqap, i);
 			if (rc != VQAERR_NONE) {
 				return(rc);
 			}
@@ -2012,7 +2012,7 @@ long Load_MFCI(VQAHandleP *vqap)
 }
 
 
-long Load_MFCH(VQAHandleP *vqap, unsigned long iffsize)
+int Load_MFCH(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->MFCInfo.Header, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -2021,7 +2021,7 @@ long Load_MFCH(VQAHandleP *vqap, unsigned long iffsize)
 }
 
 
-long Load_MFCD(VQAHandleP *vqap, unsigned long iffsize)
+int Load_MFCD(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->MFCInfo.StaticData, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -2030,7 +2030,7 @@ long Load_MFCD(VQAHandleP *vqap, unsigned long iffsize)
 }
 
 
-long Load_MFCT(VQAHandleP *vqap, unsigned long iffsize)
+int Load_MFCT(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->MFCInfo.Table, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -2039,13 +2039,13 @@ long Load_MFCT(VQAHandleP *vqap, unsigned long iffsize)
 }
 
 
-long Load_MSCI(VQAHandleP *vqap)
+int Load_MSCI(VQAHandleP *vqap)
 {
 	ChunkHeader chunk;
 	VQAConfig *config;
-	long size;
-	unsigned long count;
-	unsigned long iffsize;
+	int size;
+	unsigned int count;
+	unsigned int iffsize;
 
 	config = &vqap->Config;
 
@@ -2101,8 +2101,8 @@ long Load_MSCI(VQAHandleP *vqap)
 		config->MemoryHandler((VQAHandle *)vqap, VQAMEM_LOCK, vqap->MSCInfo.Data2, size);
 		vqap->MemUsed += size;
 
-		for (unsigned long i = 0; i < count; i++) {
-			long rc = VQA_MSCIPrepare(vqap, i);
+		for (unsigned int i = 0; i < count; i++) {
+			int rc = VQA_MSCIPrepare(vqap, i);
 			if (rc != VQAERR_NONE) {
 				return(rc);
 			}
@@ -2113,7 +2113,7 @@ long Load_MSCI(VQAHandleP *vqap)
 }
 
 
-long Load_MSCH(VQAHandleP *vqap, unsigned long iffsize)
+int Load_MSCH(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->MSCInfo.Header, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -2122,7 +2122,7 @@ long Load_MSCH(VQAHandleP *vqap, unsigned long iffsize)
 }
 
 
-long Load_MSCT(VQAHandleP *vqap, unsigned long iffsize)
+int Load_MSCT(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->MSCInfo.Table, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -2140,7 +2140,7 @@ long Load_MSCT(VQAHandleP *vqap, unsigned long iffsize)
 /// <param name="chunkid">The chunk type to examine.</param>
 /// <param name="value">The number of frames covered by one cycle of the ring buffer.</param>
 /// <returns>Returns with true if an extra buffer slot is required.</returns>
-VQABool VQA_MFCISpansLoop(VQAHandleP *vqap, unsigned long chunkid, unsigned long value)
+VQABool VQA_MFCISpansLoop(VQAHandleP *vqap, unsigned int chunkid, unsigned int value)
 {
 	unsigned int lcount;
 	unsigned int scount;
@@ -2198,12 +2198,12 @@ VQABool VQA_MFCISpansLoop(VQAHandleP *vqap, unsigned long chunkid, unsigned long
 /// <param name="count">The number of frames the buffer must cover.</param>
 /// <param name="value">The number of frames covered by one cycle of the ring buffer.</param>
 /// <returns>Returns with the number of slots required, or zero if the chunk is disabled.</returns>
-long VQA_MFCICalcCount(VQAHandleP *vqap, unsigned long chunkid, long count, unsigned long value)
+int VQA_MFCICalcCount(VQAHandleP *vqap, unsigned int chunkid, int count, unsigned int value)
 {
 	if (value == 0) {
 		return(0);
 	}
-	long ret = ((count - 1) / value) + 1;
+	int ret = ((count - 1) / value) + 1;
 	if (VQA_MFCISpansLoop(vqap, chunkid, value)) {
 		ret++;
 	}
@@ -2219,10 +2219,10 @@ long VQA_MFCICalcCount(VQAHandleP *vqap, unsigned long chunkid, long count, unsi
 /// </summary>
 /// <param name="index">Index of the multi-frame chunk table entry to prepare.</param>
 /// <returns>Returns with VQAERR_NONE if successful, or VQAERR_NOMEM if a buffer could not be allocated.</returns>
-long VQA_MFCIPrepare(VQAHandleP *vqap, unsigned long index)
+int VQA_MFCIPrepare(VQAHandleP *vqap, unsigned int index)
 {
 	VQAConfig *config;
-	unsigned long size;
+	unsigned int size;
 
 	config = &vqap->Config;
 
@@ -2279,10 +2279,10 @@ long VQA_MFCIPrepare(VQAHandleP *vqap, unsigned long index)
 /// </summary>
 /// <param name="index">Index of the multi-stream chunk table entry to prepare.</param>
 /// <returns>Returns with VQAERR_NONE if successful, or VQAERR_NOMEM if a buffer could not be allocated.</returns>
-long VQA_MSCIPrepare(VQAHandleP *vqap, unsigned long index)
+int VQA_MSCIPrepare(VQAHandleP *vqap, unsigned int index)
 {
 	VQAConfig *config;
-	unsigned long size;
+	unsigned int size;
 
 	config = &vqap->Config;
 
@@ -2336,7 +2336,7 @@ long VQA_MSCIPrepare(VQAHandleP *vqap, unsigned long index)
 /// </summary>
 /// <param name="framenum">The frame to search forward from.</param>
 /// <returns>Returns with the size in bytes of the next codebook, or zero if there is none.</returns>
-long VQA_GetCodebookSize(VQAHandleP *vqap, long framenum)
+int VQA_GetCodebookSize(VQAHandleP *vqap, int framenum)
 {
 	VQACodebookInfo *info = &vqap->CodebookInfo;
 	VQACodebookInfo::DATA *data = info->Data;
@@ -2368,14 +2368,14 @@ long VQA_GetCodebookSize(VQAHandleP *vqap, long framenum)
 /// <param name="first_frame">Receives the first frame of the span. May be NULL.</param>
 /// <param name="last_frame">Receives the last frame of the span. May be NULL.</param>
 /// <returns>Returns with the index of the codebook entry covering the frame.</returns>
-long VQA_GetCodebookFrameRange(VQAHandleP *vqap, long framenum, long *first_frame, long *last_frame)
+int VQA_GetCodebookFrameRange(VQAHandleP *vqap, int framenum, int *first_frame, int *last_frame)
 {
 	VQACodebookInfo::DATA *data = vqap->CodebookInfo.Data;
 	int count = vqap->CodebookInfo.Header.Count;
 	unsigned int start_index;
 	unsigned int end_index;
-	long cur_frame;
-	long prev_frame;
+	int cur_frame;
+	int prev_frame;
 	int findex = 0;
 	bool found = false;
 
@@ -2414,11 +2414,11 @@ long VQA_GetCodebookFrameRange(VQAHandleP *vqap, long framenum, long *first_fram
 }
 
 
-long Load_CINF(VQAHandleP *vqap)
+int Load_CINF(VQAHandleP *vqap)
 {
 	int groupsize;
-	long size;
-	unsigned long iffsize;
+	int size;
+	unsigned int iffsize;
 	ChunkHeader chunk;
 	VQAConfig *config;
 
@@ -2468,7 +2468,7 @@ long Load_CINF(VQAHandleP *vqap)
 }
 
 
-long Load_CINH(VQAHandleP *vqap, unsigned long iffsize)
+int Load_CINH(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->CodebookInfo.Header, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -2477,7 +2477,7 @@ long Load_CINH(VQAHandleP *vqap, unsigned long iffsize)
 }
 
 
-long Load_CIND(VQAHandleP *vqap, unsigned long iffsize)
+int Load_CIND(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->CodebookInfo.Data, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -2486,9 +2486,9 @@ long Load_CIND(VQAHandleP *vqap, unsigned long iffsize)
 }
 
 
-long Load_PINF(VQAHandleP *vqap)
+int Load_PINF(VQAHandleP *vqap)
 {
-	unsigned long iffsize;
+	unsigned int iffsize;
 	ChunkHeader chunk;
 	VQAConfig *config;
 
@@ -2509,7 +2509,7 @@ long Load_PINF(VQAHandleP *vqap)
 
 	if (vqap->PaletteInfo.Header.Count > 0) {
 
-		long size = vqap->PaletteInfo.Header.Count * sizeof(VQAPaletteInfo::DATA);
+		int size = vqap->PaletteInfo.Header.Count * sizeof(VQAPaletteInfo::DATA);
 		vqap->PaletteInfo.Data = (VQAPaletteInfo::DATA *)config->MemoryHandler((VQAHandle *)vqap, VQAMEM_ALLOC, 0, size);
 		if (vqap->PaletteInfo.Data == NULL) {
 			return(VQAERR_NOMEM);
@@ -2536,7 +2536,7 @@ long Load_PINF(VQAHandleP *vqap)
 }
 
 
-long Load_PINH(VQAHandleP *vqap, unsigned long iffsize)
+int Load_PINH(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->PaletteInfo.Header, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -2545,7 +2545,7 @@ long Load_PINH(VQAHandleP *vqap, unsigned long iffsize)
 }
 
 
-long Load_PIND(VQAHandleP *vqap, unsigned long iffsize)
+int Load_PIND(VQAHandleP *vqap, unsigned int iffsize)
 {
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->PaletteInfo.Data, PADSIZE(iffsize))) {
 		return(VQAERR_READ);
@@ -2576,7 +2576,7 @@ long Load_PIND(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-long Load_FINF(VQAHandleP *vqap, unsigned long iffsize)
+int Load_FINF(VQAHandleP *vqap, unsigned int iffsize)
 {
 	/* Dereference commonly used data members for quicker access. */
 	/* Load the frame information table if we need to, otherwise we will
@@ -2621,7 +2621,7 @@ long Load_FINF(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-static long Load_VQHD(VQAHandleP *vqap, unsigned long iffsize)
+static int Load_VQHD(VQAHandleP *vqap, unsigned int iffsize)
 {
 	/* Read the header */
 	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->Header,
@@ -2659,7 +2659,7 @@ static long Load_VQHD(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-long Load_CBF0(VQAHandleP *vqap, unsigned long iffsize)
+int Load_CBF0(VQAHandleP *vqap, unsigned int iffsize)
 {
 	VQALoader *loader;
 	VQACBNode *curcb;
@@ -2715,13 +2715,13 @@ long Load_CBF0(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-long Load_CBFZ(VQAHandleP *vqap, unsigned long iffsize)
+int Load_CBFZ(VQAHandleP *vqap, unsigned int iffsize)
 {
 	VQALoader     *loader;
 	VQACBNode     *curcb;
 	void          *buffer;
-	unsigned long padsize;
-	unsigned long lcwoffset;
+	unsigned int padsize;
+	unsigned int lcwoffset;
 
 	/* Dereference commonly used data members for quicker access. */
 	loader = &vqap->Loader;
@@ -2778,7 +2778,7 @@ long Load_CBFZ(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-long Load_CBP0(VQAHandleP *vqap, unsigned long iffsize)
+int Load_CBP0(VQAHandleP *vqap, unsigned int iffsize)
 {
 	VQALoader *loader;
 	VQACBNode *curcb;
@@ -2872,15 +2872,15 @@ long Load_CBP0(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-long Load_CBPZ(VQAHandleP *vqap, unsigned long iffsize)
+int Load_CBPZ(VQAHandleP *vqap, unsigned int iffsize)
 {
 	VQAConfig     *config;
 	VQALoader     *loader;
 	VQACBNode     *curcb;
 	void          *buffer;
-	unsigned long padsize;
+	unsigned int padsize;
 	VQAHeader     *header;
-	long          groupsize;
+	int          groupsize;
 	int cbfull;
 
 	/* Dereference commonly used data members for quicker access */
@@ -2986,7 +2986,7 @@ long Load_CBPZ(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-long Load_CPL0(VQAHandleP *vqap, unsigned long iffsize)
+int Load_CPL0(VQAHandleP *vqap, unsigned int iffsize)
 {
 	VQADrawer *drawer;
 	VQAFrameNode *curframe;
@@ -3038,13 +3038,13 @@ long Load_CPL0(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-long Load_CPLZ(VQAHandleP *vqap, unsigned long iffsize)
+int Load_CPLZ(VQAHandleP *vqap, unsigned int iffsize)
 {
 	VQADrawer *drawer;
 	VQAFrameNode  *curframe;
 	void          *buffer;
-	unsigned long padsize;
-	unsigned long lcwoffset;
+	unsigned int padsize;
+	unsigned int lcwoffset;
 
 	/* Dereference commonly used data members for quicker access. */
 	curframe = vqap->Loader.CurFrame;
@@ -3101,7 +3101,7 @@ long Load_CPLZ(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-long Load_VPT0(VQAHandleP *vqap, unsigned long iffsize)
+int Load_VPT0(VQAHandleP *vqap, unsigned int iffsize)
 {
 	VQAFrameNode *curframe;
 
@@ -3144,12 +3144,12 @@ long Load_VPT0(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-long Load_VPTZ(VQAHandleP *vqap, unsigned long iffsize)
+int Load_VPTZ(VQAHandleP *vqap, unsigned int iffsize)
 {
 	VQAFrameNode  *curframe;
 	void          *buffer;
-	unsigned long padsize;
-	unsigned long lcwoffset;
+	unsigned int padsize;
+	unsigned int lcwoffset;
 
 	/* Dereference commonly used data members for quicker access. */
 	curframe = vqap->Loader.CurFrame;
@@ -3201,12 +3201,12 @@ long Load_VPTZ(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-long Load_SND0(VQAHandleP *vqap, unsigned long iffsize)
+int Load_SND0(VQAHandleP *vqap, unsigned int iffsize)
 {
 	VQAAudio      *audio;
 	VQAConfig     *config;
-	unsigned long padsize;
-	unsigned long i;
+	unsigned int padsize;
+	unsigned int i;
 
 	/* Dereference commonly used data members for quicker access. */
 	audio = &vqap->Audio;
@@ -3292,7 +3292,7 @@ long Load_SND0(VQAHandleP *vqap, unsigned long iffsize)
 
 /* Decodes a ZAP audio frame in place; a frame that does not decode to its
  * stated size plays as silence. */
-static void Unzap_Frame(unsigned char const *loadbuf, unsigned long padsize, unsigned char *dest, unsigned long uncompsize)
+static void Unzap_Frame(unsigned char const *loadbuf, unsigned int padsize, unsigned char *dest, unsigned int uncompsize)
 {
 	if (!Aud_Decode_Westwood(loadbuf, (unsigned)padsize, dest, (unsigned)uncompsize)) {
 		memset(dest, 0x80, uncompsize);
@@ -3300,14 +3300,14 @@ static void Unzap_Frame(unsigned char const *loadbuf, unsigned long padsize, uns
 }
 
 
-long Load_SND1(VQAHandleP *vqap, unsigned long iffsize)
+int Load_SND1(VQAHandleP *vqap, unsigned int iffsize)
 {
 	VQAAudio      *audio;
 	VQAConfig     *config;
 	unsigned char *loadbuf;
-	unsigned long padsize;
+	unsigned int padsize;
 	ZAPHeader     zap;
-	long          i;
+	int          i;
 
 	/* Dereference commonly used data members for quicker access. */
 	audio = &vqap->Audio;
@@ -3431,14 +3431,14 @@ long Load_SND1(VQAHandleP *vqap, unsigned long iffsize)
 *
 ****************************************************************************/
 
-long Load_SND2(VQAHandleP *vqap, unsigned long iffsize)
+int Load_SND2(VQAHandleP *vqap, unsigned int iffsize)
 {
 	VQAAudio      *audio;
 	VQAConfig     *config;
 	unsigned char *loadbuf;
-	unsigned long padsize;
-	unsigned long uncomp_size;
-	long          i;
+	unsigned int padsize;
+	unsigned int uncomp_size;
+	int          i;
 
 	/* Dereference commonly used data members for quicker access. */
 	audio = &vqap->Audio;
@@ -3512,9 +3512,9 @@ long Load_SND2(VQAHandleP *vqap, unsigned long iffsize)
 }
 
 
-long Load_SN2J(VQAHandleP *vqap, unsigned long iffsize)
+int Load_SN2J(VQAHandleP *vqap, unsigned int iffsize)
 {
-	unsigned long padsize;
+	unsigned int padsize;
 	VQAConfig     *config;
 	VQAAudio      *audio;
 
