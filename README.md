@@ -11,6 +11,8 @@
 
 # OpenTS
 
+> **Fork note / О форке.** This fork ports OpenTS to Linux and ARM handhelds (R36S, PortMaster). Start at [docs/port/README.md](docs/port/README.md) (English) or [docs/port/README.ru.md](docs/port/README.ru.md) (Русский). LLM agents: read [docs/port/LLM-GUIDE.md](docs/port/LLM-GUIDE.md). Этот форк переносит OpenTS на Linux и ARM-консоли.
+
 OpenTS is a community-led, open-source reconstruction of *Command & Conquer:
 Tiberian Sun*. Instead of patching or extending the retail executable, it
 rebuilds the engine as a standalone program.
