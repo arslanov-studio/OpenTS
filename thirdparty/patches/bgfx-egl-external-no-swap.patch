@@ -1,0 +1,13 @@
+--- a/src/glcontext_egl.cpp
++++ b/src/glcontext_egl.cpp
+@@ -1153,7 +1153,9 @@
+ 
+ 		if (NULL == _swapChain)
+ 		{
+-			if (NULL != m_display
++			// A caller-provided context is presented by the caller's own windowing layer.
++			if (m_ownsContext
++			&&  NULL != m_display
+ 			&&  EGL_NO_SURFACE != m_surface)
+ 			{
+ 				EGL_CHECK(eglSwapBuffers(m_display, m_surface) );

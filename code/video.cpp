@@ -169,7 +169,7 @@ bool Video_Init(NativeWindow const & window, int drawablewidth, int drawableheig
 		return(true);
 	}
 
-	if (window.Handle == nullptr || drawablewidth <= 0 || drawableheight <= 0) {
+	if ((window.Handle == nullptr && window.Type != NATIVE_WINDOW_GL_CONTEXT) || drawablewidth <= 0 || drawableheight <= 0) {
 		return(false);
 	}
 

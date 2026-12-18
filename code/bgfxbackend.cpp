@@ -13,6 +13,7 @@
 #include "bgfxbackend.h"
 
 #include "dbgprint.h"
+#include "sdl/sdlwindow.h"
 #include "except.h"
 
 #include "bgfxviews.hh"
@@ -23,6 +24,9 @@
 #include <bx/allocator.h>
 #include <cstdio>
 #include <cstdlib>
+#ifdef OPENTS_LINUX_GLES
+#include <SDL3/SDL.h>
+#endif
 #include <cstring>
 #include <fs_ocornut_imgui.bin.h>
 #include <malloc.h>
@@ -299,6 +303,11 @@ bool Backend_Init(NativeWindow const & window, int drawablewidth, int drawablehe
 	init.platformData.type = window.Type == NATIVE_WINDOW_WAYLAND
 		? bgfx::NativeWindowHandleType::Wayland
 		: bgfx::NativeWindowHandleType::Default;
+	if (window.Type == NATIVE_WINDOW_GL_CONTEXT) {
+#ifdef OPENTS_LINUX_GLES
+		init.platformData.context = SDL_GL_GetCurrentContext();
+#endif
+	}
 	init.swapChain.ndt = window.Display;
 	init.swapChain.nwh = window.Handle;
 	init.swapChain.width = (uint32_t)drawablewidth;
@@ -324,8 +333,18 @@ bool Backend_Init(NativeWindow const & window, int drawablewidth, int drawablehe
 			init.type = bgfx::RendererType::OpenGL;
 			break;
 
+		case BACKEND_RENDERER_OPENGLES:
+			init.type = bgfx::RendererType::OpenGLES;
+			break;
+
 		default:
+#ifdef OPENTS_LINUX_GLES
+			// bgfx is built for OpenGL ES only in this configuration, so automatic selection
+			// has nothing else to pick.
+			init.type = bgfx::RendererType::OpenGLES;
+#else
 			init.type = bgfx::RendererType::Count;
+#endif
 			break;
 	}
 
@@ -577,6 +596,7 @@ void Backend_End_Frame(void)
 
 	_FramePending = false;
 	bgfx::frame();
+	Main_Window_Present_GL();
 }
 
 

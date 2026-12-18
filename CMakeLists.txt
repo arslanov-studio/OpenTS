@@ -19,6 +19,10 @@ option(OPENTS_EXPERIMENTAL_CLANG_CL "Build with clang-cl using the MSVC ABI" OFF
 
 option(OPENTS_EXPERIMENTAL_LINUX "Build for Linux with GCC or Clang (aarch64 handhelds, x86_64)" OFF)
 
+# Builds bgfx for OpenGL ES 3.1 instead of desktop OpenGL, as handhelds with Mali or Adreno
+# GPUs need. bgfx compiles only one of the two on Linux.
+option(OPENTS_LINUX_GLES "With OPENTS_EXPERIMENTAL_LINUX, render through OpenGL ES" OFF)
+
 # Registers the tests that take over the desktop: they raise their own window, set the keyboard
 # state and move the pointer, and fail while another window holds the focus.
 option(OPENTS_DESKTOP_TESTS "Register the tests that need an otherwise idle desktop" OFF)

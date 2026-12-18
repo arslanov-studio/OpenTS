@@ -225,6 +225,12 @@ set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/ui/rml/rmltexture.cpp" APPEND P
 message(STATUS "${PROJECT_NAME}: Adding compilier definitions...")
 if(OPENTS_EXPERIMENTAL_LINUX)
     target_compile_definitions(OpenTS PRIVATE OPENTS_LINUX)
+    if(OPENTS_LINUX_GLES)
+        target_compile_definitions(OpenTS PRIVATE OPENTS_LINUX_GLES)
+    endif()
+    # The device supplies glibc only; the C++ runtime travels inside the executable so that an
+    # older firmware needs no newer libstdc++.
+    target_link_options(OpenTS PRIVATE -static-libstdc++ -static-libgcc)
     target_include_directories(OpenTS BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/platform/linux")
     target_compile_options(OpenTS PRIVATE -include "${CMAKE_CURRENT_SOURCE_DIR}/platform/linux/ms_compat.h")
 else()

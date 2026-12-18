@@ -38,6 +38,7 @@ void Main_Window_Set_Unattended(bool unattended);
 // Optional icon pixels are straight-alpha RGBA, top row first, borrowed only for this call.
 bool Main_Window_Create(bool windowed, int width, int height, MainWindowIcon const * icon = nullptr);
 NativeWindow Main_Window_Native(void);
+void Main_Window_Present_GL(void);
 bool Main_Window_Drawable_Size(int & width, int & height);
 bool Main_Window_Minimized(void);
 

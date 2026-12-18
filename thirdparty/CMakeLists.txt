@@ -57,6 +57,23 @@ endforeach()
 
 add_subdirectory(bgfx.cmake)
 
+if(OPENTS_EXPERIMENTAL_LINUX AND OPENTS_LINUX_GLES)
+    target_compile_definitions(bgfx PRIVATE
+        BGFX_CONFIG_RENDERER_OPENGL=0
+        BGFX_CONFIG_RENDERER_OPENGLES=31
+    )
+
+    # bgfx.cmake links libGL, libX11 and libwayland-egl on Linux. A handheld may have none of
+    # them, and bgfx loads EGL and the Wayland EGL calls at run time.
+    foreach(property LINK_LIBRARIES INTERFACE_LINK_LIBRARIES)
+        get_target_property(libraries bgfx ${property})
+        if(libraries)
+            list(FILTER libraries EXCLUDE REGEX "X11::X11|OpenGL::GL|wayland-egl")
+            set_property(TARGET bgfx PROPERTY ${property} "${libraries}")
+        endif()
+    endforeach()
+endif()
+
 foreach(dependency BGFX BX BIMG)
     get_directory_property(OPENTS_${dependency}_DIR DIRECTORY bgfx.cmake DEFINITION ${dependency}_DIR)
     set(OPENTS_${dependency}_DIR "${OPENTS_${dependency}_DIR}" PARENT_SCOPE)
@@ -285,7 +302,6 @@ if(OPENTS_EXPERIMENTAL_LINUX)
     # Handhelds without X11 or Wayland draw through KMS/DRM and EGL with OpenGL ES.
     set(SDL_OPENGLES ON CACHE BOOL "" FORCE)
     set(SDL_KMSDRM ON CACHE BOOL "" FORCE)
-    set(SDL_KMSDRM_SHARED OFF CACHE BOOL "" FORCE)
     set(SDL_AUDIO OFF CACHE BOOL "" FORCE)
 endif()
 

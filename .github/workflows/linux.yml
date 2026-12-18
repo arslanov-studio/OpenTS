@@ -1,0 +1,80 @@
+# Builds the experimental Linux port. The aarch64 job produces the executable that the
+# PortMaster package ships; the x86_64 job catches Linux-only breakage on a desktop.
+name: Linux port
+
+on:
+  push:
+    branches: [main, "port/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  aarch64-gles:
+    name: aarch64, OpenGL ES (handhelds)
+    runs-on: ubuntu-24.04-arm
+    container: ubuntu:22.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install toolchain
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git wget gnupg lsb-release software-properties-common python3 pkg-config ninja-build make
+          # gcc 13 supplies the libstdc++ that std::format with chrono needs; clang compiles.
+          add-apt-repository -y ppa:ubuntu-toolchain-r/test
+          wget -qO /tmp/llvm.sh https://apt.llvm.org/llvm.sh
+          bash /tmp/llvm.sh 18
+          apt-get install -y --no-install-recommends g++-13 clang-18 libdrm-dev libgbm-dev libegl-dev libgles-dev libudev-dev libxkbcommon-dev libwayland-dev wayland-protocols libasound2-dev
+          wget -qO /tmp/cmake.sh https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-linux-aarch64.sh
+          sh /tmp/cmake.sh --skip-license --prefix=/usr/local
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18
+          -DCMAKE_BUILD_TYPE=Release
+          -DOPENTS_EXPERIMENTAL_LINUX=ON -DOPENTS_LINUX_GLES=ON
+          -DSDL_X11=OFF
+
+      - name: Build
+        run: cmake --build build --target OpenTS
+
+      - name: Check the executable
+        run: |
+          file build/bin/Game
+          ldd build/bin/Game || true
+          objdump -T build/bin/Game | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
+
+      - name: Stage the PortMaster package
+        run: |
+          mkdir -p dist/opents
+          cp port/portmaster/OpenTS.sh dist/
+          cp -r port/portmaster/opents/. dist/opents/
+          cp build/bin/Game dist/opents/Game
+          cp -r build/bin/ui dist/opents/ui
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenTS-aarch64-portmaster
+          path: dist/
+
+  x86_64:
+    name: x86_64 (desktop check)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install -y clang ninja-build libdrm-dev libgbm-dev libegl-dev libgles-dev libudev-dev libxkbcommon-dev libwayland-dev wayland-protocols libasound2-dev libx11-dev libxext-dev libxcursor-dev libxi-dev libxfixes-dev libxrandr-dev libxss-dev libxtst-dev libxrender-dev libdecor-0-dev
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          -DCMAKE_BUILD_TYPE=Release -DOPENTS_EXPERIMENTAL_LINUX=ON
+      - name: Build
+        run: cmake --build build --target OpenTS

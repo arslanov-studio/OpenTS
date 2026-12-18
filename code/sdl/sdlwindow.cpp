@@ -35,6 +35,9 @@ namespace
 
 bool _Started = false;
 SDL_Window * _Window = nullptr;
+#ifdef OPENTS_LINUX_GLES
+SDL_GLContext _GLContext = nullptr;
+#endif
 int _NativeModals = 0;
 bool _Watching = false;
 bool _Unattended = false;
@@ -349,6 +352,12 @@ void Main_Window_Destroy(void)
 		SDL_RemoveEventWatch(Watch_Window, nullptr);
 		SDL_RemoveEventWatch(Watch_Keys, nullptr);
 		RemoveWindowSubclass(Window_Handle(), Watch_Messages, WindowSubclass);
+#ifdef OPENTS_LINUX_GLES
+		if (_GLContext != nullptr) {
+			SDL_GL_DestroyContext(_GLContext);
+			_GLContext = nullptr;
+		}
+#endif
 		SDL_DestroyWindow(_Window);
 		_Window = nullptr;
 	}
@@ -373,6 +382,14 @@ bool Main_Window_Create(bool windowed, int width, int height, MainWindowIcon con
 
 	SDL_WindowFlags flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
 	flags |= windowed ? SDL_WINDOW_RESIZABLE : SDL_WINDOW_FULLSCREEN;
+#ifdef OPENTS_LINUX_GLES
+	flags |= SDL_WINDOW_OPENGL;
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
+	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+	SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
+#endif
 
 	_Window = SDL_CreateWindow("Tiberian Sun", width, height, flags);
 	if (_Window == nullptr) {
@@ -426,10 +443,37 @@ bool Main_Window_Create(bool windowed, int width, int height, MainWindowIcon con
 NativeWindow Main_Window_Native(void)
 {
 	NativeWindow window = { NATIVE_WINDOW_DEFAULT, nullptr, nullptr };
+#ifdef OPENTS_LINUX_GLES
+	if (_Window != nullptr) {
+		if (_GLContext == nullptr) {
+			_GLContext = SDL_GL_CreateContext(_Window);
+		}
+		if (_GLContext != nullptr && SDL_GL_MakeCurrent(_Window, _GLContext)) {
+			SDL_GL_SetSwapInterval(1);
+			window.Type = NATIVE_WINDOW_GL_CONTEXT;
+		} else {
+			DebugString("SDL: no OpenGL ES context: %s\n", SDL_GetError());
+		}
+	}
+	return(window);
+#endif
 	if (_Window != nullptr) {
 		window.Handle = SDL_GetPointerProperty(SDL_GetWindowProperties(_Window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 	}
 	return(window);
+}
+
+
+/// <summary>
+/// Shows the finished frame when the window owns an OpenGL ES context; does nothing otherwise.
+/// </summary>
+void Main_Window_Present_GL(void)
+{
+#ifdef OPENTS_LINUX_GLES
+	if (_Window != nullptr && _GLContext != nullptr) {
+		SDL_GL_SwapWindow(_Window);
+	}
+#endif
 }
 
 
