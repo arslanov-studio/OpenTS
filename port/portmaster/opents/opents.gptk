@@ -28,6 +28,6 @@ right_analog_down = down
 right_analog_left = left
 right_analog_right = right
 
-mouse_scale = 600
+mouse_scale = 60
 mouse_delay = 16
 deadzone_mode = scaled_radial
