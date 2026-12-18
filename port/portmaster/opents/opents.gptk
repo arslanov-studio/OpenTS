@@ -28,6 +28,7 @@ right_analog_down = down
 right_analog_left = left
 right_analog_right = right
 
-mouse_scale = 60
+# A larger mouse_scale gives a slower pointer.
+mouse_scale = 24000
 mouse_delay = 16
 deadzone_mode = scaled_radial
