@@ -19,7 +19,7 @@ jobs:
       - name: Install toolchain
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git wget gnupg lsb-release software-properties-common python3 pkg-config ninja-build make
+          apt-get install -y --no-install-recommends ca-certificates git wget gnupg lsb-release software-properties-common python3 pkg-config ninja-build make file binutils
           # gcc 13 supplies the libstdc++ that std::format with chrono needs; clang compiles.
           add-apt-repository -y ppa:ubuntu-toolchain-r/test
           wget -qO /tmp/llvm.sh https://apt.llvm.org/llvm.sh
