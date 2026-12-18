@@ -135,7 +135,7 @@ if(OPENTS_EXPERIMENTAL_LINUX)
     # -ffp-contract=off keeps single-precision results identical to the SSE2 builds, which the
     # deterministic simulation depends on. The same list is applied to VQALib.
     set(OPENTS_COMPILE_OPTIONS
-        -fno-strict-aliasing -fno-delete-null-pointer-checks -ffp-contract=off
+        -fsigned-char -fno-strict-aliasing -fno-delete-null-pointer-checks -ffp-contract=off
         -fms-extensions -fpermissive -w
         $<$<COMPILE_LANGUAGE:CXX>:-fexceptions$<SEMICOLON>-frtti>
         $<$<CONFIG:Debug>:-O0$<SEMICOLON>-g>
@@ -230,7 +230,7 @@ if(OPENTS_EXPERIMENTAL_LINUX)
     endif()
     # The device supplies glibc only; the C++ runtime travels inside the executable so that an
     # older firmware needs no newer libstdc++.
-    target_link_options(OpenTS PRIVATE -static-libstdc++ -static-libgcc)
+    target_link_options(OpenTS PRIVATE -static-libstdc++ -static-libgcc -rdynamic)
     target_include_directories(OpenTS BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/platform/linux")
     target_compile_options(OpenTS PRIVATE -include "${CMAKE_CURRENT_SOURCE_DIR}/platform/linux/ms_compat.h")
 else()

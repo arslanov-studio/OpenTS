@@ -560,3 +560,68 @@ BOOL StretchBlt(HDC dest, int dx, int dy, int dw, int dh, HDC source, int sx, in
 }
 
 #endif // OPENTS_LINUX
+
+#ifdef OPENTS_LINUX
+// Diagnostics for the Linux port: an uncaught exception, a crash signal or an implausibly large
+// allocation request prints a backtrace to stderr, which the launcher script keeps in log.txt.
+#include <execinfo.h>
+#include <csignal>
+#include <cstdlib>
+#include <exception>
+#include <new>
+
+static void Print_Backtrace(char const * why)
+{
+	void * frames[48];
+	int count = backtrace(frames, 48);
+	fprintf(stderr, "%s\n", why);
+	backtrace_symbols_fd(frames, count, 2);
+	fflush(stderr);
+}
+
+static void Crash_Signal(int signal_number)
+{
+	char text[48];
+	snprintf(text, sizeof(text), "Fatal signal %d", signal_number);
+	Print_Backtrace(text);
+	_exit(128 + signal_number);
+}
+
+static void Terminate_Handler()
+{
+	Print_Backtrace("Uncaught C++ exception");
+	abort();
+}
+
+namespace {
+struct DiagnosticsInstaller {
+	DiagnosticsInstaller()
+	{
+		std::set_terminate(Terminate_Handler);
+		signal(SIGSEGV, Crash_Signal);
+		signal(SIGBUS, Crash_Signal);
+		signal(SIGFPE, Crash_Signal);
+	}
+} DiagnosticsInstance;
+}
+
+static void * Checked_Allocate(std::size_t size)
+{
+	if (size > (std::size_t(256) << 20)) {
+		char text[96];
+		snprintf(text, sizeof(text), "Allocation request of %zu bytes", size);
+		Print_Backtrace(text);
+	}
+	void * memory = malloc(size != 0 ? size : 1);
+	if (memory == nullptr) throw std::bad_alloc();
+	return memory;
+}
+
+void * operator new(std::size_t size) { return Checked_Allocate(size); }
+void * operator new[](std::size_t size) { return Checked_Allocate(size); }
+void operator delete(void * memory) noexcept { free(memory); }
+void operator delete[](void * memory) noexcept { free(memory); }
+void operator delete(void * memory, std::size_t) noexcept { free(memory); }
+void operator delete[](void * memory, std::size_t) noexcept { free(memory); }
+
+#endif // OPENTS_LINUX
