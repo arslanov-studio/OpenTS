@@ -2,6 +2,7 @@
 #ifdef OPENTS_LINUX
 
 #include "windows.h"
+#include "hostpath.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -14,6 +15,7 @@
 #include <unistd.h>
 
 #include <string>
+#include <strings.h>
 
 namespace {
 
@@ -161,6 +163,50 @@ LONG CompareFileTime(const FILETIME * a, const FILETIME * b) {
 	return x < y ? -1 : (x > y ? 1 : 0);
 }
 
+// Turns a Windows-style path into one that exists on this file system: backslashes become
+// slashes and, where an exact match is missing, each component matches a directory entry
+// whatever its letter case. A path with no match is returned with only the slashes changed.
+std::string Host_Path(char const * name)
+{
+	std::string path(name != nullptr ? name : "");
+	for (char & c : path) if (c == '\\') c = '/';
+
+	struct stat info;
+	if (path.empty() || lstat(path.c_str(), &info) == 0) return path;
+
+	std::string result;
+	size_t position = 0;
+	if (path[0] == '/') {
+		result = "/";
+		position = 1;
+	}
+	while (position < path.size()) {
+		size_t end = path.find('/', position);
+		if (end == std::string::npos) end = path.size();
+		std::string part = path.substr(position, end - position);
+		position = end + 1;
+		if (part.empty() || part == ".") continue;
+
+		std::string candidate = result + part;
+		if (part != ".." && lstat(candidate.c_str(), &info) != 0) {
+			DIR * dir = opendir(result.empty() ? "." : result.c_str());
+			if (dir != nullptr) {
+				while (dirent * entry = readdir(dir)) {
+					if (strcasecmp(entry->d_name, part.c_str()) == 0) {
+						candidate = result + entry->d_name;
+						break;
+					}
+				}
+				closedir(dir);
+			}
+		}
+		result = candidate;
+		if (end < path.size()) result += '/';
+	}
+	if (!path.empty() && path.back() == '/' && !result.empty() && result.back() != '/') result += '/';
+	return result;
+}
+
 HANDLE CreateFileA(LPCSTR name, DWORD access, DWORD, LPSECURITY_ATTRIBUTES, DWORD disposition, DWORD, HANDLE) {
 	int flags = (access & GENERIC_WRITE) ? ((access & GENERIC_READ) ? O_RDWR : O_WRONLY) : O_RDONLY;
 	switch (disposition) {
@@ -170,7 +216,7 @@ HANDLE CreateFileA(LPCSTR name, DWORD access, DWORD, LPSECURITY_ATTRIBUTES, DWOR
 		case TRUNCATE_EXISTING: flags |= O_TRUNC; break;
 		default: break;
 	}
-	int fd = open(name, flags, 0644);
+	int fd = open(Host_Path(name).c_str(), flags, 0644);
 	if (fd < 0) {
 		LastError = DWORD(errno);
 		return INVALID_HANDLE_VALUE;
@@ -219,17 +265,18 @@ BOOL FlushFileBuffers(HANDLE file) { return fsync(static_cast<FileObject *>(file
 
 DWORD GetFileAttributesA(LPCSTR name) {
 	struct stat info;
-	if (stat(name, &info) != 0) return INVALID_FILE_ATTRIBUTES;
+	if (stat(Host_Path(name).c_str(), &info) != 0) return INVALID_FILE_ATTRIBUTES;
 	return S_ISDIR(info.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
 }
 
-BOOL DeleteFileA(LPCSTR name) { return unlink(name) == 0; }
+BOOL DeleteFileA(LPCSTR name) { return unlink(Host_Path(name).c_str()) == 0; }
 
 BOOL CopyFileA(LPCSTR from, LPCSTR to, BOOL failIfExists) {
-	if (failIfExists && access(to, F_OK) == 0) return FALSE;
-	FILE * in = fopen(from, "rb");
+	std::string source = Host_Path(from), target = Host_Path(to);
+	if (failIfExists && access(target.c_str(), F_OK) == 0) return FALSE;
+	FILE * in = fopen(source.c_str(), "rb");
 	if (in == nullptr) return FALSE;
-	FILE * out = fopen(to, "wb");
+	FILE * out = fopen(target.c_str(), "wb");
 	if (out == nullptr) { fclose(in); return FALSE; }
 	char block[65536];
 	size_t n;
@@ -241,7 +288,7 @@ BOOL CopyFileA(LPCSTR from, LPCSTR to, BOOL failIfExists) {
 	return fclose(out) == 0 && ok;
 }
 
-BOOL CreateDirectoryA(LPCSTR name, LPSECURITY_ATTRIBUTES) { return mkdir(name, 0755) == 0; }
+BOOL CreateDirectoryA(LPCSTR name, LPSECURITY_ATTRIBUTES) { return mkdir(Host_Path(name).c_str(), 0755) == 0; }
 
 HANDLE FindFirstFileA(LPCSTR pattern, WIN32_FIND_DATAA * data) {
 	std::string full(pattern);
@@ -250,6 +297,7 @@ HANDLE FindFirstFileA(LPCSTR pattern, WIN32_FIND_DATAA * data) {
 	std::string directory = slash == std::string::npos ? "." : full.substr(0, slash);
 	std::string mask = slash == std::string::npos ? full : full.substr(slash + 1);
 
+	directory = Host_Path(directory.c_str());
 	DIR * dir = opendir(directory.c_str());
 	if (dir == nullptr) return INVALID_HANDLE_VALUE;
 	FindObject * find = new FindObject{dir, directory, mask};
@@ -314,7 +362,7 @@ int filelength(int fd) {
 }
 
 int freopen_s(FILE ** stream, const char * name, const char * mode, FILE * old) {
-	*stream = freopen(name, mode, old);
+	*stream = freopen(Host_Path(name).c_str(), mode, old);
 	return *stream == nullptr ? errno : 0;
 }
 
@@ -331,11 +379,11 @@ void * _aligned_realloc(void * block, size_t size, size_t alignment) {
 
 SHORT GetKeyState(int) { return 0; }
 
-BOOL SetCurrentDirectoryA(LPCSTR path) { return chdir(path) == 0; }
+BOOL SetCurrentDirectoryA(LPCSTR path) { return chdir(Host_Path(path).c_str()) == 0; }
 
 BOOL GetDiskFreeSpaceExA(LPCSTR path, ULARGE_INTEGER * available, ULARGE_INTEGER * total, ULARGE_INTEGER * totalFree) {
 	struct statvfs info;
-	if (statvfs(path != nullptr ? path : ".", &info) != 0) return FALSE;
+	if (statvfs(path != nullptr ? Host_Path(path).c_str() : ".", &info) != 0) return FALSE;
 	if (available != nullptr) available->QuadPart = ULONGLONG(info.f_bavail) * info.f_frsize;
 	if (total != nullptr) total->QuadPart = ULONGLONG(info.f_blocks) * info.f_frsize;
 	if (totalFree != nullptr) totalFree->QuadPart = ULONGLONG(info.f_bfree) * info.f_frsize;
@@ -373,7 +421,7 @@ int LoadStringA(HMODULE, UINT id, LPSTR buffer, int size) {
 
 BOOL GetFileAttributesExA(LPCSTR name, GET_FILEEX_INFO_LEVELS, LPVOID data) {
 	struct stat info;
-	if (stat(name, &info) != 0) return FALSE;
+	if (stat(Host_Path(name).c_str(), &info) != 0) return FALSE;
 	WIN32_FILE_ATTRIBUTE_DATA * out = static_cast<WIN32_FILE_ATTRIBUTE_DATA *>(data);
 	memset(out, 0, sizeof(*out));
 	out->dwFileAttributes = S_ISDIR(info.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
@@ -397,8 +445,9 @@ void GlobalMemoryStatus(MEMORYSTATUS * status) {
 }
 
 BOOL MoveFileExA(LPCSTR from, LPCSTR to, DWORD flags) {
-	if (!(flags & MOVEFILE_REPLACE_EXISTING) && access(to, F_OK) == 0) return FALSE;
-	return rename(from, to) == 0;
+	std::string source = Host_Path(from), target = Host_Path(to);
+	if (!(flags & MOVEFILE_REPLACE_EXISTING) && access(target.c_str(), F_OK) == 0) return FALSE;
+	return rename(source.c_str(), target.c_str()) == 0;
 }
 
 int GetDateFormatA(LCID, DWORD, const SYSTEMTIME * time, LPCSTR, LPSTR out, int size) {

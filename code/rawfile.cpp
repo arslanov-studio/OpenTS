@@ -66,6 +66,14 @@
 #include <unistd.h>
 #include <utime.h>
 #define _unlink         unlink
+#ifdef OPENTS_LINUX
+#include "platform/linux/hostpath.h"
+#define fopen(name, mode) fopen(Host_Path(name).c_str(), mode)
+#define stat(name, info) stat(Host_Path(name).c_str(), info)
+#define utime(name, times) utime(Host_Path(name).c_str(), times)
+#undef _unlink
+#define _unlink(name) unlink(Host_Path(name).c_str())
+#endif
 #else
 #include <io.h>
 #include <windows.h>
