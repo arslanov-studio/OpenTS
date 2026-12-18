@@ -654,6 +654,10 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 			GameInFocus = true;
 		}
 
+#ifdef OPENTS_LINUX
+		// KMSDRM has no window manager to hand out focus, so the window starts focused.
+		GameInFocus = true;
+#endif
 		do {
 			Windows_Message_Handler();
 		}
