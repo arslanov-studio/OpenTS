@@ -50,6 +50,7 @@
 #include "ccfile.h"
 #include "conquer.h"
 #include "crc.h"
+#include "dbgprint.h"
 #include "globals.h"
 #include "pk.h"
 #include "pkstraw.h"
@@ -129,11 +130,11 @@ MixFileClass::MixFileClass(char const * filename, PKey const * key) :
 	/*
 	**	Stuctures used to hold the various file headers.
 	*/
-	FileHeader fileheader;
+	FileHeader fileheader = {};
 	struct {
 		short First;		// Always zero for extended mixfile format.
 		short Second;		// Bitfield of extensions to this mixfile.
-	} alternate;
+	} alternate = {};
 
 	/*
 	**	Fetch the first bit of the file. From this bit, it is possible to detect
@@ -141,6 +142,10 @@ MixFileClass::MixFileClass(char const * filename, PKey const * key) :
 	**	extended format may have extra options or data layout.
 	*/
 	int got = straw->Get(&alternate, sizeof(alternate));
+	if (got < (int)sizeof(alternate)) {
+		DebugString("Mixfile %s: only %d header bytes could be read\n", filename, got);
+		return;
+	}
 
 	/*
 	**	Detect if this is an extended mixfile. If so, then see if it is encrypted
@@ -156,11 +161,19 @@ MixFileClass::MixFileClass(char const * filename, PKey const * key) :
 			pstraw.Get_From(&fstraw);
 			straw = &pstraw;
 		}
-		straw->Get(&fileheader, sizeof(fileheader));
+		got = straw->Get(&fileheader, sizeof(fileheader));
 
 	} else {
 		memmove(&fileheader, &alternate, sizeof(alternate));
-		straw->Get(((char*)&fileheader)+sizeof(alternate), sizeof(fileheader)-sizeof(alternate));
+		got = sizeof(alternate) + straw->Get(((char*)&fileheader)+sizeof(alternate), sizeof(fileheader)-sizeof(alternate));
+	}
+
+	// A header that was not read in full, or that describes a negative count or size, leaves
+	// the mixfile out of the search instead of sizing an allocation from it.
+	if (got < (int)sizeof(fileheader) || fileheader.count < 0 || fileheader.size < 0) {
+		DebugString("Mixfile %s: unusable header (read %d bytes, count %d, size %d, flags %04x/%04x)\n",
+			filename, got, (int)fileheader.count, (int)fileheader.size, (unsigned)(unsigned short)alternate.First, (unsigned)(unsigned short)alternate.Second);
+		return;
 	}
 
 	Count = fileheader.count;
