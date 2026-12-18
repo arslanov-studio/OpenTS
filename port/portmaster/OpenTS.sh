@@ -41,6 +41,16 @@ mkdir -p "$HOME"
 $GPTOKEYB "Game" -c "$GAMEDIR/opents.gptk" &
 pm_platform_helper "$GAMEDIR/Game" >/dev/null
 
+# The engine writes its own log under $HOME; copy it into log.txt so one file has everything.
+(
+  sleep 5
+  debuglog=$(ls -t "$HOME"/.local/state/OpenTS/DEBUG_*.LOG 2>/dev/null | head -n 1)
+  [ -n "$debuglog" ] && tail -n +1 -F "$debuglog" >> "$GAMEDIR/log.txt" 2>/dev/null
+) &
+logpid=$!
+
 ./Game -DATADIR="$GAMEDIR/gamedata"
+
+kill $logpid 2>/dev/null
 
 pm_finish
