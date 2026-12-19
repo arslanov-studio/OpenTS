@@ -114,7 +114,7 @@ int UI_Fnt_Glyph(UIFntFont const & font, char32_t code)
 
 	int index = 0;
 	if (font.Windows1252) {
-		index = UTF8::Windows_1252_Glyph(code);
+		index = UTF8::Text_Glyph(code);
 	} else if (code == 0x0153) {
 		// Westwood drew the 12-point metal font's oe ligature into an unused code page 437 slot.
 		index = 0xCE;

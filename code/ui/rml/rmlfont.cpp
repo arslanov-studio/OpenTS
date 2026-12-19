@@ -115,7 +115,7 @@ class UISheetFaceClass
 			if (code < U' ') {
 				return((int)code);
 			}
-			int index = UTF8::Windows_1252_Glyph(code);
+			int index = UTF8::Text_Glyph(code);
 			return(index < 0 ? '?' : index);
 		}
 
@@ -264,9 +264,9 @@ class UIRasterFaceClass
 				return(at);
 			}
 
-			int byte = UTF8::Windows_1252_Glyph(code);
+			int byte = UTF8::Text_Glyph(code);
 			if (byte >= 0) {
-				char32_t fitted = UTF8::Windows_Code(1252, (unsigned char)byte);
+				char32_t fitted = UTF8::Windows_Code(UTF8::Text_Code_Page(), (unsigned char)byte);
 				if (fitted != 0 && fitted != code) {
 					at = Find(fitted);
 					if (at >= 0) {

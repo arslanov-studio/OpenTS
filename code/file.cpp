@@ -16,6 +16,9 @@
 #include "file.h"
 
 #include <cstring>
+#ifdef OPENTS_LINUX
+#include "platform/linux/hostpath.h"
+#endif
 
 #ifndef _WIN32
 static void Resolve_File_Single(char * fname)
@@ -40,7 +43,13 @@ static void Resolve_File_Single(char * fname)
 
 void Resolve_File(char * fname)
 {
-#ifndef _WIN32
+#ifdef OPENTS_LINUX
+	// The cached lookup gives the same names without scanning every directory on the path for each file.
+	std::string const resolved = Host_Path(fname);
+	if (resolved.size() == strlen(fname)) {
+		memcpy(fname, resolved.c_str(), resolved.size());
+	}
+#elif !defined(_WIN32)
 	// step through each sub-directory before going for the win
 	char * next = fname;
 	while (next = strchr(next, '/')) {

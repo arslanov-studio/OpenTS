@@ -257,7 +257,7 @@ int INIClass::Load(Straw & ffile, bool keepcomments, char const * source)
 
 		// A file written in the Windows code page keeps its accented characters.
 		if (!UTF8::Is_Valid(line)) {
-			line = UTF8::From_Windows_1252(line);
+			line = UTF8::From_Text_Code_Page(line);
 			Transcoded++;
 		}
 

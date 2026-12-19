@@ -33,6 +33,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "utf8.h"
 
 #include "_alpha.h"
 #include "_command.h"
@@ -563,6 +564,18 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		ConfigINI.Load(*cfile, false);
 		Options.ScreenWidth = ConfigINI.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
 		Options.ScreenHeight = ConfigINI.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
+
+		// A localized game keeps its text and bitmap fonts in another code page, such as 1251 for Russian.
+		{
+			unsigned int codepage = (unsigned int)ConfigINI.Get_Int("Language", "TextCodePage", (int)UTF8::Text_Code_Page());
+#ifdef OPENTS_LINUX
+			if (char const * override_page = getenv("OPENTS_TEXT_CODEPAGE")) {
+				codepage = (unsigned int)atoi(override_page);
+			}
+#endif
+			UTF8::Set_Text_Code_Page(codepage);
+			DebugString("Text code page is %u\n", UTF8::Text_Code_Page());
+		}
 
 		/*
 		 * These are wanted before the window and the renderer exist, which is well

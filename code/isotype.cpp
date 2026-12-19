@@ -1282,10 +1282,20 @@ int IsometricTileTypeClass::Load_Tile_Data(void)
 	int size = file.Size();
 	if (ImageData != NULL) {
 		delete [] (unsigned char *)ImageData;
+		ImageData = NULL;
 	}
-	unsigned char * data = new unsigned char[size];
+
+	// A tile file that is missing or cut short leaves the tile type without artwork. The type
+	// stops asking for the file again, and callers already treat a null image as "not available".
+	unsigned char * data = (size > 0) ? new unsigned char[size] : NULL;
+	int const got = (data != NULL) ? file.Read(data, size) : 0;
+	if (data == NULL || got != size) {
+		DebugString("Tile file %s could not be read completely (%d of %d bytes)\n", Filename.c_str(), got, size);
+		delete [] data;
+		IsFileLoaded = false;
+		return(0);
+	}
 	ImageData = data;
-	file.Read(data, size);
 
 	IsoTileSet * tileset = (IsoTileSet *)ImageData;
 
@@ -2830,6 +2840,9 @@ void IsometricTileTypeClass::Build_Preview_Tiles(void)
 	int j;
 
 	IsoTileSet const * tileset = (IsoTileSet const *)ImageData;
+	if (tileset == NULL) {
+		return;
+	}
 
 	for (i = 0; i < PreviewTiles.Count(); i++) {
 		if (PreviewTiles[i] != NULL) {

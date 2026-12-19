@@ -51,4 +51,11 @@ namespace UTF8
 	int OEM_437_Glyph(char32_t code);
 	int Windows_1252_Glyph(char32_t code);
 	char32_t Windows_Code(unsigned int page, unsigned char byte);
+
+	// The code page the game's legacy text and bitmap fonts are in. It is 1252 unless a
+	// localized game asks for another single-byte page (1250, 1251, 1253, 1254 or 1257).
+	unsigned int Text_Code_Page(void);
+	void Set_Text_Code_Page(unsigned int page);
+	std::string From_Text_Code_Page(std::string_view text);
+	int Text_Glyph(char32_t code);
 }

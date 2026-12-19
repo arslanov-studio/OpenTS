@@ -265,7 +265,7 @@ unsigned char WWFontClass::Glyph_Index(char32_t code) const
 
 	int index;
 	if (IsWindows1252) {
-		index = UTF8::Windows_1252_Glyph(code);
+		index = UTF8::Text_Glyph(code);
 	} else if (code == 0x0153) {
 		index = 0xCE;
 	} else {

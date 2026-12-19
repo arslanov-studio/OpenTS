@@ -3,6 +3,7 @@
 
 #include "windows.h"
 #include "hostpath.h"
+#include "utf8.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -14,8 +15,10 @@
 #include <sys/time.h>
 #include <unistd.h>
 
+#include <mutex>
 #include <string>
 #include <strings.h>
+#include <unordered_map>
 
 namespace {
 
@@ -163,6 +166,43 @@ LONG CompareFileTime(const FILETIME * a, const FILETIME * b) {
 	return x < y ? -1 : (x > y ? 1 : 0);
 }
 
+// Directory listings read while matching names by letter case. The game probes many file names
+// that do not exist, and rereading a directory for each probe is slow on a memory card, so a
+// listing is kept until the game creates, deletes or renames something.
+static std::mutex HostListingLock;
+static std::unordered_map<std::string, std::unordered_map<std::string, std::string>> HostListings;
+
+static void Host_Forget_Listings(void)
+{
+	std::lock_guard<std::mutex> guard(HostListingLock);
+	HostListings.clear();
+}
+
+static std::string Host_Lower(std::string text)
+{
+	for (char & c : text) c = char(tolower((unsigned char)c));
+	return text;
+}
+
+// Returns the entry of "directory" that matches "part" whatever its letter case, or an empty string.
+static std::string Host_Match_Entry(std::string const & directory, std::string const & part)
+{
+	std::lock_guard<std::mutex> guard(HostListingLock);
+	auto found = HostListings.find(directory);
+	if (found == HostListings.end()) {
+		std::unordered_map<std::string, std::string> entries;
+		if (DIR * dir = opendir(directory.c_str())) {
+			while (dirent * entry = readdir(dir)) {
+				entries.emplace(Host_Lower(entry->d_name), entry->d_name);
+			}
+			closedir(dir);
+		}
+		found = HostListings.emplace(directory, std::move(entries)).first;
+	}
+	auto match = found->second.find(Host_Lower(part));
+	return match != found->second.end() ? match->second : std::string();
+}
+
 // Turns a Windows-style path into one that exists on this file system: backslashes become
 // slashes and, where an exact match is missing, each component matches a directory entry
 // whatever its letter case. A path with no match is returned with only the slashes changed.
@@ -189,15 +229,9 @@ std::string Host_Path(char const * name)
 
 		std::string candidate = result + part;
 		if (part != ".." && lstat(candidate.c_str(), &info) != 0) {
-			DIR * dir = opendir(result.empty() ? "." : result.c_str());
-			if (dir != nullptr) {
-				while (dirent * entry = readdir(dir)) {
-					if (strcasecmp(entry->d_name, part.c_str()) == 0) {
-						candidate = result + entry->d_name;
-						break;
-					}
-				}
-				closedir(dir);
+			std::string const real = Host_Match_Entry(result.empty() ? "." : result, part);
+			if (!real.empty()) {
+				candidate = result + real;
 			}
 		}
 		result = candidate;
@@ -205,6 +239,15 @@ std::string Host_Path(char const * name)
 	}
 	if (!path.empty() && path.back() == '/' && !result.empty() && result.back() != '/') result += '/';
 	return result;
+}
+
+// Opens a file by a Windows-style name. Opening for writing can create the file, so the
+// remembered directory listings are dropped.
+FILE * Host_Fopen(char const * name, char const * mode)
+{
+	FILE * file = fopen(Host_Path(name).c_str(), mode);
+	if (mode != nullptr && strpbrk(mode, "wa+") != nullptr) Host_Forget_Listings();
+	return file;
 }
 
 HANDLE CreateFileA(LPCSTR name, DWORD access, DWORD, LPSECURITY_ATTRIBUTES, DWORD disposition, DWORD, HANDLE) {
@@ -217,6 +260,7 @@ HANDLE CreateFileA(LPCSTR name, DWORD access, DWORD, LPSECURITY_ATTRIBUTES, DWOR
 		default: break;
 	}
 	int fd = open(Host_Path(name).c_str(), flags, 0644);
+	if ((flags & (O_CREAT | O_TRUNC)) != 0) Host_Forget_Listings();
 	if (fd < 0) {
 		LastError = DWORD(errno);
 		return INVALID_HANDLE_VALUE;
@@ -269,10 +313,11 @@ DWORD GetFileAttributesA(LPCSTR name) {
 	return S_ISDIR(info.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
 }
 
-BOOL DeleteFileA(LPCSTR name) { return unlink(Host_Path(name).c_str()) == 0; }
+BOOL DeleteFileA(LPCSTR name) { Host_Forget_Listings(); return unlink(Host_Path(name).c_str()) == 0; }
 
 BOOL CopyFileA(LPCSTR from, LPCSTR to, BOOL failIfExists) {
 	std::string source = Host_Path(from), target = Host_Path(to);
+	Host_Forget_Listings();
 	if (failIfExists && access(target.c_str(), F_OK) == 0) return FALSE;
 	FILE * in = fopen(source.c_str(), "rb");
 	if (in == nullptr) return FALSE;
@@ -288,7 +333,7 @@ BOOL CopyFileA(LPCSTR from, LPCSTR to, BOOL failIfExists) {
 	return fclose(out) == 0 && ok;
 }
 
-BOOL CreateDirectoryA(LPCSTR name, LPSECURITY_ATTRIBUTES) { return mkdir(Host_Path(name).c_str(), 0755) == 0; }
+BOOL CreateDirectoryA(LPCSTR name, LPSECURITY_ATTRIBUTES) { Host_Forget_Listings(); return mkdir(Host_Path(name).c_str(), 0755) == 0; }
 
 HANDLE FindFirstFileA(LPCSTR pattern, WIN32_FIND_DATAA * data) {
 	std::string full(pattern);
@@ -335,12 +380,50 @@ UINT GetWindowsDirectoryA(LPSTR buffer, UINT size) {
 
 void OutputDebugStringA(LPCSTR text) { fputs(text, stderr); }
 
-int WideCharToMultiByte(UINT, DWORD, LPCWSTR wide, int wideCount, LPSTR out, int outCount, LPCSTR, LPBOOL) {
+// Code page 437 above 0x7F, which utf8.cpp does not tabulate.
+static char32_t const Oem437High[128] = {
+	0x00C7,0x00FC,0x00E9,0x00E2,0x00E4,0x00E0,0x00E5,0x00E7,0x00EA,0x00EB,0x00E8,0x00EF,0x00EE,0x00EC,0x00C4,0x00C5,
+	0x00C9,0x00E6,0x00C6,0x00F4,0x00F6,0x00F2,0x00FB,0x00F9,0x00FF,0x00D6,0x00DC,0x00A2,0x00A3,0x00A5,0x20A7,0x0192,
+	0x00E1,0x00ED,0x00F3,0x00FA,0x00F1,0x00D1,0x00AA,0x00BA,0x00BF,0x2310,0x00AC,0x00BD,0x00BC,0x00A1,0x00AB,0x00BB,
+	0x2591,0x2592,0x2593,0x2502,0x2524,0x2561,0x2562,0x2556,0x2555,0x2563,0x2551,0x2557,0x255D,0x255C,0x255B,0x2510,
+	0x2514,0x2534,0x252C,0x251C,0x2500,0x253C,0x255E,0x255F,0x255A,0x2554,0x2569,0x2566,0x2560,0x2550,0x256C,0x2567,
+	0x2568,0x2564,0x2565,0x2559,0x2558,0x2552,0x2553,0x256B,0x256A,0x2518,0x250C,0x2588,0x2584,0x258C,0x2590,0x2580,
+	0x03B1,0x00DF,0x0393,0x03C0,0x03A3,0x03C3,0x00B5,0x03C4,0x03A6,0x0398,0x03A9,0x03B4,0x221E,0x03C6,0x03B5,0x2229,
+	0x2261,0x00B1,0x2265,0x2264,0x2320,0x2321,0x00F7,0x2248,0x00B0,0x2219,0x00B7,0x221A,0x207F,0x00B2,0x25A0,0x00A0,
+};
+
+// Returns the byte that shows the code point in a single-byte code page, or -1.
+static int Single_Byte_Of(UINT page, unsigned code) {
+	if (code < 0x80) return int(code);
+	for (int byte = 0x80; byte <= 0xFF; ++byte) {
+		char32_t const known = (page == 437) ? Oem437High[byte - 0x80] : UTF8::Windows_Code(page, (unsigned char)byte);
+		if (known == code) return byte;
+	}
+	return -1;
+}
+
+int WideCharToMultiByte(UINT page, DWORD, LPCWSTR wide, int wideCount, LPSTR out, int outCount, LPCSTR, LPBOOL defaulted) {
+	if (defaulted != nullptr) *defaulted = FALSE;
 	int length = wideCount;
 	if (length < 0) {
 		length = 0;
 		while (wide[length] != 0) ++length;
 		++length;
+	}
+	if (page == 437 || page == 1250 || page == 1251 || page == 1252 || page == 1253 || page == 1254 || page == 1257) {
+		// A character the page lacks becomes '?' and is reported through "defaulted", as Windows does.
+		if (outCount == 0) return length;
+		if (length > outCount) return 0;
+		for (int i = 0; i < length; ++i) {
+			int const byte = Single_Byte_Of(page, unsigned(wide[i]));
+			if (byte < 0) {
+				out[i] = '?';
+				if (defaulted != nullptr) *defaulted = TRUE;
+			} else {
+				out[i] = char(byte);
+			}
+		}
+		return length;
 	}
 	std::string utf8;
 	for (int i = 0; i < length; ++i) {
@@ -362,6 +445,7 @@ int filelength(int fd) {
 }
 
 int freopen_s(FILE ** stream, const char * name, const char * mode, FILE * old) {
+	Host_Forget_Listings();
 	*stream = freopen(Host_Path(name).c_str(), mode, old);
 	return *stream == nullptr ? errno : 0;
 }
@@ -445,6 +529,7 @@ void GlobalMemoryStatus(MEMORYSTATUS * status) {
 }
 
 BOOL MoveFileExA(LPCSTR from, LPCSTR to, DWORD flags) {
+	Host_Forget_Listings();
 	std::string source = Host_Path(from), target = Host_Path(to);
 	if (!(flags & MOVEFILE_REPLACE_EXISTING) && access(target.c_str(), F_OK) == 0) return FALSE;
 	return rename(source.c_str(), target.c_str()) == 0;

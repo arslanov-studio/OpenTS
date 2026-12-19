@@ -6,12 +6,12 @@ a = mouse_left
 b = mouse_right
 x = s
 y = g
-l1 = left_ctrl
-r1 = left_shift
+l1 = leftctrl
+r1 = leftshift
 l2 = x
 r2 = tab
-start = return
-back = escape
+start = enter
+back = esc
 
 up = up
 down = down
@@ -28,14 +28,20 @@ right_analog_down = down
 right_analog_left = left
 right_analog_right = right
 
+# Key names follow gptokeyb: enter, esc, leftshift, leftctrl, tab, letters.
+# Имена клавиш как в gptokeyb: enter, esc, leftshift, leftctrl, tab, буквы.
+#
+# deadzone: a stick that rests slightly off centre scrolls the map by itself; raise it if that happens.
+# deadzone: стик с дрейфом сам скроллит карту; увеличьте значение, если так происходит.
+#
 # Pointer speed / Скорость курсора.
 # With deadzone_mode set, gptokeyb ignores mouse_scale and uses deadzone_scale instead:
-# 1 is the slowest, 8 is the gptokeyb default. Lower it if the pointer is too fast.
+# A larger value is a faster pointer; 8 is the gptokeyb default.
 # При заданном deadzone_mode gptokeyb игнорирует mouse_scale и берёт deadzone_scale:
-# 1 самый медленный, 8 значение по умолчанию. Уменьшайте, если курсор слишком быстрый.
+# больше значение, быстрее курсор; 8 по умолчанию в gptokeyb.
 deadzone_mode = scaled_radial
-deadzone = 2000
-deadzone_scale = 2
+deadzone = 6000
+deadzone_scale = 10
 deadzone_delay = 16
 
 # Used only by gptokeyb builds without deadzone_mode; a larger value is slower.

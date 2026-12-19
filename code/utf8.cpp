@@ -552,3 +552,71 @@ char32_t UTF8::Windows_Code(unsigned int page, unsigned char byte)
 	}
 	return(0);
 }
+
+
+static unsigned int _TextCodePage = 1252;
+
+
+unsigned int UTF8::Text_Code_Page(void)
+{
+	return(_TextCodePage);
+}
+
+
+/// <summary>
+/// Chooses the single-byte code page that legacy text and bitmap fonts use. A page the engine
+/// has no table for leaves the choice unchanged.
+/// </summary>
+void UTF8::Set_Text_Code_Page(unsigned int page)
+{
+	if (page == 1250 || page == 1251 || page == 1252 || page == 1253 || page == 1254 || page == 1257) {
+		_TextCodePage = page;
+	}
+}
+
+
+/// <summary>
+/// Transcodes text in the configured code page to UTF-8. A byte the page leaves undefined
+/// keeps its own value as the code point.
+/// </summary>
+std::string UTF8::From_Text_Code_Page(std::string_view text)
+{
+	if (_TextCodePage == 1252) {
+		return(From_Windows_1252(text));
+	}
+
+	std::string result;
+	result.reserve(text.size() * 2);
+	for (unsigned char byte : text) {
+		char32_t code = Windows_Code(_TextCodePage, byte);
+		if (code == 0) {
+			code = byte;
+		}
+
+		char encoded[MAX_SEQUENCE];
+		result.append(encoded, Encode(code, encoded));
+	}
+	return(result);
+}
+
+
+/// <summary>
+/// Returns the byte of the configured code page that shows code, or -1.
+/// </summary>
+int UTF8::Text_Glyph(char32_t code)
+{
+	if (_TextCodePage == 1252) {
+		return(Windows_1252_Glyph(code));
+	}
+
+	static short caches[6][0x10000];
+	int slot = 0;
+	switch (_TextCodePage) {
+		case 1250:	slot = 0; break;
+		case 1251:	slot = 1; break;
+		case 1253:	slot = 2; break;
+		case 1254:	slot = 3; break;
+		default:	slot = 4; break;
+	}
+	return(Best_Fit_Index(_TextCodePage, caches[slot], code));
+}
