@@ -134,6 +134,8 @@ static void Update_Scale_Info(void)
 	_ScaleInfo.DestY = (_ScaleInfo.DrawableHeight - _ScaleInfo.DestHeight) / 2;
 	_ScaleInfo.ScaleX = (float)((double)_ScaleInfo.DestWidth / (double)_ScaleInfo.GameWidth);
 	_ScaleInfo.ScaleY = (float)((double)_ScaleInfo.DestHeight / (double)_ScaleInfo.GameHeight);
+	DebugString("Video: frame %dx%d in %dx%d at %d,%d size %dx%d\n", _ScaleInfo.GameWidth, _ScaleInfo.GameHeight, _ScaleInfo.DrawableWidth, _ScaleInfo.DrawableHeight,
+		_ScaleInfo.DestX, _ScaleInfo.DestY, _ScaleInfo.DestWidth, _ScaleInfo.DestHeight);
 }
 
 

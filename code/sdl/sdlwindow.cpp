@@ -391,6 +391,18 @@ bool Main_Window_Create(bool windowed, int width, int height, MainWindowIcon con
 	SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
 #endif
 
+#ifdef OPENTS_LINUX
+	// A fullscreen window keeps the size it was created with and sits in the display's corner,
+	// so it is made as large as the display; the frame is then scaled into it by the presenter.
+	if (!windowed) {
+		SDL_Rect bounds;
+		if (SDL_GetDisplayBounds(SDL_GetPrimaryDisplay(), &bounds) && bounds.w > 0 && bounds.h > 0) {
+			width = bounds.w;
+			height = bounds.h;
+		}
+	}
+#endif
+
 	_Window = SDL_CreateWindow("Tiberian Sun", width, height, flags);
 	if (_Window == nullptr) {
 		DebugString("SDL: the window was not created: %s\n", SDL_GetError());
@@ -399,6 +411,18 @@ bool Main_Window_Create(bool windowed, int width, int height, MainWindowIcon con
 
 	if (icon != nullptr) {
 		Set_Window_Icon(*icon);
+	}
+
+	{
+		int logicalwidth = 0;
+		int logicalheight = 0;
+		int pixelwidth = 0;
+		int pixelheight = 0;
+		SDL_GetWindowSize(_Window, &logicalwidth, &logicalheight);
+		SDL_GetWindowSizeInPixels(_Window, &pixelwidth, &pixelheight);
+		SDL_DisplayMode const * mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(_Window));
+		DebugString("SDL: window %dx%d, %dx%d pixels, display %dx%d, %s, video driver %s\n", logicalwidth, logicalheight, pixelwidth, pixelheight,
+			mode != nullptr ? mode->w : 0, mode != nullptr ? mode->h : 0, windowed ? "windowed" : "fullscreen", SDL_GetCurrentVideoDriver());
 	}
 
 	if (windowed) {
