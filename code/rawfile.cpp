@@ -530,6 +530,10 @@ int RawFileClass::Read(void * buffer, int size)
 	}
 	LastAccessType = READ;
 
+	if (Handle == nullptr) {
+		return(0);
+	}
+
 	int total = 0;
 	while (size > 0) {
 		clearerr(Handle);
