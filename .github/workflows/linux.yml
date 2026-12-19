@@ -41,7 +41,7 @@ jobs:
           -DSDL_X11=OFF
 
       - name: Build
-        run: cmake --build build --target OpenTS
+        run: cmake --build build --target OpenTS OpenTSLauncher
 
       - name: Check the executable
         run: |
@@ -55,6 +55,7 @@ jobs:
           cp port/portmaster/OpenTS.sh dist/
           cp -r port/portmaster/opents/. dist/opents/
           cp build/bin/Game dist/opents/Game
+          cp build/bin/OpenTSLauncher dist/opents/OpenTSLauncher
           cp -r build/bin/ui dist/opents/ui
 
       - uses: actions/upload-artifact@v4

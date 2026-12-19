@@ -36,8 +36,18 @@ export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 export HOME="$GAMEDIR/home"
 mkdir -p "$HOME"
 
+# The launcher shows the settings screen, then writes opents.gptk and launcher.env.
+# Its exit code 2 means Quit. Without the launcher binary the stored opents.gptk is used.
+if [ -x "$GAMEDIR/OpenTSLauncher" ]; then
+  "$GAMEDIR/OpenTSLauncher" "$GAMEDIR"
+  if [ $? -eq 2 ]; then
+    pm_finish
+    exit 0
+  fi
+fi
+[ -f "$GAMEDIR/launcher.env" ] && source "$GAMEDIR/launcher.env"
+
 # The game is driven by mouse and keyboard; gptokeyb turns the gamepad into both.
-# Edit opents.gptk to change the button layout.
 $GPTOKEYB "Game" -c "$GAMEDIR/opents.gptk" &
 pm_platform_helper "$GAMEDIR/Game" >/dev/null
 

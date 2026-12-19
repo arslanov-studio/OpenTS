@@ -303,6 +303,9 @@ if(OPENTS_EXPERIMENTAL_LINUX)
     set(SDL_OPENGLES ON CACHE BOOL "" FORCE)
     set(SDL_KMSDRM ON CACHE BOOL "" FORCE)
     set(SDL_AUDIO OFF CACHE BOOL "" FORCE)
+    # The launcher in port/launcher reads gamepads and draws with the software renderer.
+    set(SDL_JOYSTICK ON CACHE BOOL "" FORCE)
+    set(SDL_RENDER ON CACHE BOOL "" FORCE)
 endif()
 
 add_subdirectory(SDL)

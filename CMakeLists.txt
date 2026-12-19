@@ -120,6 +120,8 @@ add_subdirectory(thirdparty)
 add_subdirectory(code)
 if(NOT OPENTS_EXPERIMENTAL_LINUX)
     add_subdirectory(code/language)
+else()
+    add_subdirectory(port/launcher)
 endif()
 
 enable_testing()
