@@ -9,6 +9,7 @@
 
 #include "sdl/sdlevents.h"
 
+#include "dbgprint.h"
 #include "sdl/sdlkeys.h"
 #include "utf8.h"
 #include "win.h"
@@ -65,6 +66,14 @@ void Window_Events_From_SDL(SDL_Event const & sdlevent, float pixeldensity, int 
 
 		case SDL_EVENT_MOUSE_BUTTON_DOWN:
 		case SDL_EVENT_MOUSE_BUTTON_UP:
+			{
+				// Only the first few presses are logged, enough to show whether buttons arrive.
+				static int logged = 0;
+				if (logged < 12) {
+					logged++;
+					DebugString("Input: mouse button %d %s at %d,%d\n", (int)sdlevent.button.button, sdlevent.button.down ? "down" : "up", (int)sdlevent.button.x, (int)sdlevent.button.y);
+				}
+			}
 			if (!Mouse_Button(sdlevent.button.button, event.Button)) {
 				break;
 			}

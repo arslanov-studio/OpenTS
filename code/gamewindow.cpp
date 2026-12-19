@@ -264,7 +264,12 @@ bool Game_Window_Open(int width, int height)
 		return(false);
 	}
 
+#ifdef OPENTS_LINUX
+	// The renderer owns no native handle there, and the message loop returns early without one.
+	MainWindow = (HWND)Main_Window_Handle();
+#else
 	MainWindow = (HWND)Main_Window_Native().Handle;
+#endif
 
 	ToolTips = new UIToolTip();
 	ToolTips->Set_Timer_Delay(500);

@@ -149,7 +149,12 @@ HWND Window_Handle(void)
 	if (_Window == nullptr) {
 		return(NULL);
 	}
+#ifdef OPENTS_LINUX
+	// There is no native window handle; the game only needs a value that is not null while the window exists.
+	return((HWND)_Window);
+#else
 	return((HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(_Window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
+#endif
 }
 
 
@@ -461,6 +466,12 @@ bool Main_Window_Create(bool windowed, int width, int height, MainWindowIcon con
 	SDL_StartTextInput(_Window);
 
 	return(true);
+}
+
+
+void * Main_Window_Handle(void)
+{
+	return((void *)Window_Handle());
 }
 
 
