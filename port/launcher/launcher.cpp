@@ -129,7 +129,6 @@ struct Resolution {
 };
 
 // The first entry is the default. The last entry leaves the size to SUN.INI.
-// The menus and movies keep the 4:3 shape of the original game inside any of these.
 Resolution const Resolutions[] = {
 	{640, 480, "640x480"},
 	{800, 600, "800x600"},
