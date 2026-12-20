@@ -689,6 +689,17 @@ bool Main_Window_Cursor_Position(int & x, int & y)
 		return(false);
 	}
 
+#ifdef OPENTS_LINUX
+	// Wayland reports (0,0) from the global query while the window has no pointer focus, which the
+	// game reads as the cursor sitting in the top-left corner. The window query keeps its last position.
+	float localx = 0.0f;
+	float localy = 0.0f;
+	SDL_GetMouseState(&localx, &localy);
+	float const density = Pixel_Density();
+	x = (int)std::floor(localx * density);
+	y = (int)std::floor(localy * density);
+	return(true);
+#else
 	float globalx = 0.0f;
 	float globaly = 0.0f;
 	SDL_GetGlobalMouseState(&globalx, &globaly);
@@ -701,6 +712,7 @@ bool Main_Window_Cursor_Position(int & x, int & y)
 	x = (int)std::floor((globalx - (float)windowx) * density);
 	y = (int)std::floor((globaly - (float)windowy) * density);
 	return(true);
+#endif
 }
 
 
@@ -713,15 +725,29 @@ void Main_Window_Warp_Cursor(int x, int y)
 }
 
 
+#ifdef OPENTS_LINUX
+// The global query reports no buttons on Wayland while the window has no pointer focus.
+static SDL_MouseButtonFlags Mouse_Buttons(void)
+{
+	return(SDL_GetMouseState(nullptr, nullptr));
+}
+#else
+static SDL_MouseButtonFlags Mouse_Buttons(void)
+{
+	return(SDL_GetGlobalMouseState(nullptr, nullptr));
+}
+#endif
+
+
 // Mouse buttons follow the player's left-handed button setting.
 bool Main_Window_Key_Down(int virtualkey)
 {
 	switch (virtualkey) {
-		case VK_LBUTTON:	return((SDL_GetGlobalMouseState(nullptr, nullptr) & SDL_BUTTON_LMASK) != 0);
-		case VK_RBUTTON:	return((SDL_GetGlobalMouseState(nullptr, nullptr) & SDL_BUTTON_RMASK) != 0);
-		case VK_MBUTTON:	return((SDL_GetGlobalMouseState(nullptr, nullptr) & SDL_BUTTON_MMASK) != 0);
-		case VK_XBUTTON1:	return((SDL_GetGlobalMouseState(nullptr, nullptr) & SDL_BUTTON_X1MASK) != 0);
-		case VK_XBUTTON2:	return((SDL_GetGlobalMouseState(nullptr, nullptr) & SDL_BUTTON_X2MASK) != 0);
+		case VK_LBUTTON:	return((Mouse_Buttons() & SDL_BUTTON_LMASK) != 0);
+		case VK_RBUTTON:	return((Mouse_Buttons() & SDL_BUTTON_RMASK) != 0);
+		case VK_MBUTTON:	return((Mouse_Buttons() & SDL_BUTTON_MMASK) != 0);
+		case VK_XBUTTON1:	return((Mouse_Buttons() & SDL_BUTTON_X1MASK) != 0);
+		case VK_XBUTTON2:	return((Mouse_Buttons() & SDL_BUTTON_X2MASK) != 0);
 		default:			break;
 	}
 
