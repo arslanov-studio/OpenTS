@@ -425,6 +425,12 @@ void OptionsClass::Load_Settings(void)
 	DebugString("Resolution = %d X %d\n", ScreenWidth, ScreenHeight);
 
 	StretchMovies = ConfigINI.Get_Bool("Video", "StretchMovies", StretchMovies);
+#ifdef OPENTS_LINUX
+	// The launcher sets this with a screen size so movies fill the frame whatever SUN.INI says.
+	if (char const * stretch = getenv("OPENTS_STRETCH_MOVIES")) {
+		StretchMovies = (atoi(stretch) != 0);
+	}
+#endif
 	DebugString("StretchMovies is %s\n", StretchMovies == true ? "ON" : "OFF");
 
 	IntegerScaling = ConfigINI.Get_Bool("Video", "IntegerScaling", IntegerScaling);

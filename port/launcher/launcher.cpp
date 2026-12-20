@@ -128,14 +128,27 @@ struct Resolution {
 	char const * Label;
 };
 
-// The last entry leaves the size to SUN.INI.
+// The first entry is the default. The last entry leaves the size to SUN.INI.
+// The menus and movies keep the 4:3 shape of the original game inside any of these.
 Resolution const Resolutions[] = {
 	{640, 480, "640x480"},
 	{800, 600, "800x600"},
 	{1024, 768, "1024x768"},
+	{854, 480, "854x480"},
+	{960, 540, "960x540"},
+	{1280, 720, "1280x720"},
+	{1366, 768, "1366x768"},
+	{1920, 1080, "1920x1080"},
+	{720, 720, "720x720"},
 	{0, 0, "from SUN.INI"},
 };
 constexpr int ResolutionCount = int(sizeof(Resolutions) / sizeof(Resolutions[0]));
+
+// The text stored in launcher.cfg, which stays valid when the list above grows.
+std::string Resolution_Token(int index)
+{
+	return Resolutions[index].Width > 0 ? Resolutions[index].Label : "sun.ini";
+}
 
 struct Settings {
 	int Buttons[SlotCount];
@@ -284,8 +297,10 @@ void Load(std::string const & folder, Settings & settings)
 			settings.DeadZone = number;
 		} else if (key == "codepage") {
 			settings.TextCodePage = number;
-		} else if (key == "resolution") {
-			settings.ResolutionIndex = number;
+		} else if (key == "size") {
+			for (int entry = 0; entry < ResolutionCount; entry++) {
+				if (value == Resolution_Token(entry)) settings.ResolutionIndex = entry;
+			}
 		} else if (key == "countdown") {
 			settings.Countdown = number;
 		} else if (key.rfind("button.", 0) == 0) {
@@ -311,7 +326,7 @@ std::string Make_Config(Settings const & settings)
 	out << "dpad_speed=" << settings.DpadSpeed << "\n";
 	out << "deadzone=" << settings.DeadZone << "\n";
 	out << "codepage=" << settings.TextCodePage << "\n";
-	out << "resolution=" << settings.ResolutionIndex << "\n";
+	out << "size=" << Resolution_Token(settings.ResolutionIndex) << "\n";
 	out << "countdown=" << settings.Countdown << "\n";
 	for (int slot = 0; slot < SlotCount; slot++) {
 		out << "button." << Slots[slot].Name << "=" << Actions[settings.Buttons[slot]].Key << "\n";
@@ -387,6 +402,7 @@ bool Save(std::string const & folder, Settings const & settings)
 	Resolution const & size = Resolutions[std::clamp(settings.ResolutionIndex, 0, ResolutionCount - 1)];
 	if (size.Width > 0) {
 		env += "export OPENTS_SCREEN_SIZE=" + std::to_string(size.Width) + "x" + std::to_string(size.Height) + "\n";
+		env += "export OPENTS_STRETCH_MOVIES=1\n";
 	}
 	bool ok = Write_File(Join(folder, "launcher.cfg"), Make_Config(settings));
 	ok = Write_File(Join(folder, "opents.gptk"), Make_Gptk(settings)) && ok;
