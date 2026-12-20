@@ -565,6 +565,18 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		Options.ScreenWidth = ConfigINI.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
 		Options.ScreenHeight = ConfigINI.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
 
+#ifdef OPENTS_LINUX
+		// The launcher sets this so a SUN.INI written for a desktop does not give a handheld a 1920x1080 frame.
+		if (char const * size = getenv("OPENTS_SCREEN_SIZE")) {
+			int width = 0;
+			int height = 0;
+			if (sscanf(size, "%dx%d", &width, &height) == 2 && width >= 640 && height >= 400) {
+				Options.ScreenWidth = width;
+				Options.ScreenHeight = height;
+			}
+		}
+#endif
+
 		// A localized game keeps its text and bitmap fonts in another code page, such as 1251 for Russian.
 		{
 			unsigned int codepage = (unsigned int)ConfigINI.Get_Int("Language", "TextCodePage", (int)UTF8::Text_Code_Page());

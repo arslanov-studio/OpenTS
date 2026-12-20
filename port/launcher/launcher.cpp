@@ -122,6 +122,21 @@ int Action_Index(std::string const & key)
 	return -1;
 }
 
+struct Resolution {
+	int Width;
+	int Height;
+	char const * Label;
+};
+
+// The last entry leaves the size to SUN.INI.
+Resolution const Resolutions[] = {
+	{640, 480, "640x480"},
+	{800, 600, "800x600"},
+	{1024, 768, "1024x768"},
+	{0, 0, "from SUN.INI"},
+};
+constexpr int ResolutionCount = int(sizeof(Resolutions) / sizeof(Resolutions[0]));
+
 struct Settings {
 	int Buttons[SlotCount];
 	int PointerSource = POINTER_LEFT;
@@ -130,6 +145,7 @@ struct Settings {
 	int DpadSpeed = 7;
 	int DeadZone = 6000;
 	int TextCodePage = 1252;
+	int ResolutionIndex = 0;
 	int Countdown = 2;
 
 	Settings(void)
@@ -150,6 +166,7 @@ void Normalize(Settings & settings)
 	settings.DpadSpeed = std::clamp(settings.DpadSpeed, 1, 40);
 	settings.DeadZone = std::clamp(settings.DeadZone, 500, 16000);
 	settings.Countdown = std::clamp(settings.Countdown, 0, 10);
+	settings.ResolutionIndex = std::clamp(settings.ResolutionIndex, 0, ResolutionCount - 1);
 
 	bool known = false;
 	for (CodePage const & page : CodePages) {
@@ -267,6 +284,8 @@ void Load(std::string const & folder, Settings & settings)
 			settings.DeadZone = number;
 		} else if (key == "codepage") {
 			settings.TextCodePage = number;
+		} else if (key == "resolution") {
+			settings.ResolutionIndex = number;
 		} else if (key == "countdown") {
 			settings.Countdown = number;
 		} else if (key.rfind("button.", 0) == 0) {
@@ -292,6 +311,7 @@ std::string Make_Config(Settings const & settings)
 	out << "dpad_speed=" << settings.DpadSpeed << "\n";
 	out << "deadzone=" << settings.DeadZone << "\n";
 	out << "codepage=" << settings.TextCodePage << "\n";
+	out << "resolution=" << settings.ResolutionIndex << "\n";
 	out << "countdown=" << settings.Countdown << "\n";
 	for (int slot = 0; slot < SlotCount; slot++) {
 		out << "button." << Slots[slot].Name << "=" << Actions[settings.Buttons[slot]].Key << "\n";
@@ -364,6 +384,10 @@ bool Write_File(std::string const & path, std::string const & text)
 bool Save(std::string const & folder, Settings const & settings)
 {
 	std::string env = "export OPENTS_TEXT_CODEPAGE=" + std::to_string(settings.TextCodePage) + "\n";
+	Resolution const & size = Resolutions[std::clamp(settings.ResolutionIndex, 0, ResolutionCount - 1)];
+	if (size.Width > 0) {
+		env += "export OPENTS_SCREEN_SIZE=" + std::to_string(size.Width) + "x" + std::to_string(size.Height) + "\n";
+	}
 	bool ok = Write_File(Join(folder, "launcher.cfg"), Make_Config(settings));
 	ok = Write_File(Join(folder, "opents.gptk"), Make_Gptk(settings)) && ok;
 	ok = Write_File(Join(folder, "launcher.env"), env) && ok;
@@ -437,6 +461,7 @@ enum MainRow {
 	ROW_DEADZONE,
 	ROW_BUTTONS,
 	ROW_CODEPAGE,
+	ROW_RESOLUTION,
 	ROW_COUNTDOWN,
 	ROW_RESET,
 	ROW_QUIT,
@@ -472,6 +497,8 @@ std::vector<Row> Build_Rows(Settings const & settings, Page page)
 		if (entry.Number == settings.TextCodePage) codepage = entry.Label;
 	}
 	std::snprintf(line, sizeof(line), "Game text     %s", codepage.c_str());
+	rows.push_back({line, true});
+	std::snprintf(line, sizeof(line), "Game size     %s", Resolutions[settings.ResolutionIndex].Label);
 	rows.push_back({line, true});
 	std::snprintf(line, sizeof(line), "Start delay   %d s", settings.Countdown);
 	rows.push_back({line, true});
@@ -517,6 +544,10 @@ void Change(Settings & settings, Page page, int row, int direction)
 			settings.TextCodePage = CodePages[(index + direction + CodePageCount) % CodePageCount].Number;
 			break;
 		}
+
+		case ROW_RESOLUTION:
+			settings.ResolutionIndex = (settings.ResolutionIndex + direction + ResolutionCount) % ResolutionCount;
+			break;
 
 		case ROW_COUNTDOWN:
 			settings.Countdown += direction;
