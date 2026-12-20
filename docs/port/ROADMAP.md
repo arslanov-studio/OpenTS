@@ -1,27 +1,23 @@
 # Roadmap / План
 
-[English / Русский: each row has both languages.]
+Each row has both languages. / В каждой строке есть оба языка.
 
 | # | Stage / Этап | State / Состояние |
 | --- | --- | --- |
 | 0 | Audit of Windows and x86 dependencies. / Аудит зависимостей от Windows и x86. | Done / Готово |
-| 1 | Linux x86_64 build with clang. / Сборка под Linux x86_64 clang. | Done: compiles, links, starts. / Готово: собирается, линкуется, запускается. |
-| 2 | OpenGL ES renderer for Mali GPUs. / Рендерер OpenGL ES для GPU Mali. | Code added; untested on a device. / Код добавлен; на устройстве не проверен. |
-| 3 | aarch64 build in CI. / Сборка aarch64 в CI. | Workflow written; first run pending. / Workflow написан; первый запуск впереди. |
-| 4 | Run with original game files on a PC. / Запуск с оригинальными файлами на ПК. | Needs the game files. / Нужны файлы игры. |
-| 5 | Gamepad control through gptokeyb. / Управление геймпадом через gptokeyb. | Default layout written (`port/portmaster/opents/opents.gptk`). / Раскладка по умолчанию написана. |
-| 6 | Performance on RK3326 (Cortex-A35, 1 GB RAM, 640x480). / Производительность на RK3326. | Not started. / Не начато. |
-| 7 | PortMaster package and submission. / Пакет PortMaster и его отправка. | Skeleton. / Заготовка. |
-| 8 | Launcher with button assignment. / Лаунчер с назначением кнопок. | Planned (see below). / В планах (см. ниже). |
+| 1 | Linux build with clang. / Сборка под Linux clang. | Done: x86_64 and aarch64 build in CI. / Готово: x86_64 и aarch64 собираются в CI. |
+| 2 | OpenGL ES renderer. / Рендерер OpenGL ES. | Done: runs on the tested handheld. / Готово: работает на проверенной консоли. |
+| 3 | Run with original game files. / Запуск с оригинальными файлами. | Done: menu, sound, movies and the first GDI mission on a handheld. / Готово: меню, звук, ролики и первая миссия GDI на консоли. |
+| 4 | Gamepad control through gptokeyb. / Управление геймпадом через gptokeyb. | Done for pointer, clicks and scrolling. / Готово для указателя, щелчков и прокрутки. |
+| 5 | Launcher with button assignment, D-pad pointer, text code page and screen size. / Лаунчер с назначением кнопок, указателем на крестовине, кодовой страницей и размером экрана. | Built; D-pad pointer and remapping are not confirmed on a device. / Написан; указатель на крестовине и переназначение на устройстве не подтверждены. |
+| 6 | PortMaster package. / Пакет PortMaster. | Built by CI; not submitted. / Собирается в CI; не отправлен. |
+| 7 | Test on the R36S and other firmwares. / Проверка на R36S и других прошивках. | Not started. / Не начато. |
+| 8 | Performance measurements on RK3326. / Измерение скорости на RK3326. | Not started. / Не начато. |
 
-## Launcher with button assignment / Лаунчер с назначением кнопок
+## Open items / Открытые задачи
 
-**English.** After the game runs on a device, add a small launcher that starts before `Game`. It shows the actions the game needs (select, command, stop, guard, group, scroll, menu), lets the player press a handheld button for each, and writes the result to `opents.gptk`. It also offers presets and a reset to the default layout. The launcher must work with the D-pad and face buttons only, because many handhelds have no touch screen.
-
-**Русский.** Когда игра заработает на устройстве, нужно добавить небольшой лаунчер, который запускается перед `Game`. Он показывает действия, нужные игре (выбор, команда, стоп, охрана, группа, прокрутка, меню), позволяет нажать кнопку консоли для каждого из них и записывает результат в `opents.gptk`. Также нужны готовые наборы и сброс к раскладке по умолчанию. Лаунчер должен управляться крестовиной и основными кнопками, потому что у многих консолей нет сенсорного экрана.
-
-## Open questions / Открытые вопросы
-
-- Whether 1 GB of RAM and a Cortex-A35 run the game at a playable speed at 640x480. / Хватит ли 1 ГБ ОЗУ и Cortex-A35 для играбельной скорости при 640x480.
-- Whether PortMaster accepts a port built from a Windows-first engine with a compatibility layer. / Примет ли PortMaster порт движка с уровнем совместимости.
-- How the original movies (VQA) and music behave on ARM. / Как на ARM работают оригинальные ролики (VQA) и музыка.
+- Replace the GDI text stubs (pause label) with text drawn by the engine's fonts. / Заменить заглушки текста GDI (надпись паузы) текстом, который рисуют шрифты движка.
+- Draw the menus at 4:3 scale when the game size is larger than 640x480. This needs the frame to switch to 640x480 outside missions, which touches mission start and end; it was left out because it could not be tested without a mission. / Растягивать меню до 4:3 при размере игры больше 640x480. Для этого кадр должен переключаться на 640x480 вне миссий, что затрагивает начало и конец миссии; задачу отложили, потому что её нельзя проверить без миссии.
+- Find the cause of the crash reported after raising the in-game game speed. / Найти причину вылета, о котором сообщили после повышения скорости игры в её настройках.
+- Try save and load, and multiplayer between ARM and Windows. / Проверить сохранение и загрузку и сетевую игру между ARM и Windows.
+- Submit the package to PortMaster once a second device has confirmed it. / Отправить пакет в PortMaster, когда его подтвердит второе устройство.
