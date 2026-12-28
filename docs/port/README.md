@@ -14,9 +14,9 @@ This table is the only place that says what works. Update it when a claim is tes
 | --- | --- |
 | Build for aarch64 (GitHub Actions, Ubuntu 22.04 container, clang) | Passes. Produces the PortMaster package. |
 | Build for x86_64 Linux | Passes in CI. A desktop run under Xvfb with Mesa software rendering reaches the main menu. |
-| Run on a handheld | Tested on one handheld with a 1024x768 display and the Aurknix firmware (a ROCKNIX fork), with the Russian release of the game. It reaches the main menu, plays sound and movies, and the first GDI mission can be played to the score screen. |
+| Run on a handheld | Tested on a PowKiddy RGB20 Pro with a 1024x768 display and the Aurknix firmware (a ROCKNIX fork), with the Russian release of the game. It reaches the main menu, plays sound and movies, and the first GDI mission can be played to the score screen. |
 | Speed | The tester reports it runs quickly at 640x480. No frame times were measured. |
-| R36S and other devices | Not tested. |
+| R36S and other devices | The R36S was the reference device for development. Hardware tests covered only the PowKiddy RGB20 Pro. |
 | Pointer, clicks and map scrolling through gptokeyb | Work on the tested handheld. |
 | Enter on the score screen's name entry | The key name for `Start` was wrong and is now `enter`. Not confirmed on a device. |
 | Cyrillic | The main menu of the Russian release is readable. Text read from the game's INI files and bitmap fonts follows the launcher's *Game text* setting; this was added after garbled text was reported and is not confirmed on a device. |
@@ -35,8 +35,8 @@ To install, follow [PORTMASTER.md](PORTMASTER.md).
 Requirements: clang 18, CMake 3.23 or newer, Ninja, Python 3, libstdc++ 13 or newer (the code uses `std::format` and chrono formatting), and the development packages for libdrm, gbm, EGL, GLES, udev and xkbcommon. A desktop build also needs the Wayland, X11 and ALSA development packages. `.github/workflows/linux.yml` lists the exact packages.
 
 ```bash
-git clone --recurse-submodules https://github.com/arslanov-studio/opents
-cd opents && git checkout port/linux-aarch64
+git clone --recurse-submodules https://github.com/arslanov-studio/OpenTS.git
+cd OpenTS
 
 # Handheld flavour (OpenGL ES, no X11):
 cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
@@ -48,7 +48,7 @@ The executables are `build/bin/Game` and `build/bin/OpenTSLauncher`. The `ui` fo
 
 Leave out `-DOPENTS_LINUX_GLES=ON -DSDL_X11=OFF` for a desktop build with desktop OpenGL.
 
-On every push to a `port/**` branch the workflow builds the aarch64 package and uploads it as the `OpenTS-aarch64-portmaster` artifact. Download it from the Actions page of the repository.
+On every push to `main` or a `port/**` branch the workflow builds the aarch64 package and uploads it as the `OpenTS-aarch64-portmaster` artifact. Download it from the Actions page of the repository.
 
 ## How the port works
 

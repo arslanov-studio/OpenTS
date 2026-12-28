@@ -1,148 +1,97 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/OpenTS-Developers/.github/main/assets/opents-logo.png" alt="OpenTS" width="512">
-</p>
+# OpenTS · Command & Conquer: Tiberian Sun · R36S / PortMaster
 
-<p align="center">
-  <a href="https://github.com/OpenTS-Developers/OpenTS/releases"><img src="https://img.shields.io/github/downloads/OpenTS-Developers/OpenTS/total?label=downloads" alt="Downloads"></a>
-  <a href="https://github.com/OpenTS-Developers/OpenTS/actions/workflows/engine.yml"><img src="https://github.com/OpenTS-Developers/OpenTS/actions/workflows/engine.yml/badge.svg" alt="Engine build"></a>
-  <a href="https://opents-developers.github.io/OpenTS/"><img src="https://github.com/OpenTS-Developers/OpenTS/actions/workflows/manual-pages.yml/badge.svg" alt="Manual"></a>
-  <a href="https://www.patreon.com/c/ZivDero"><img src="https://img.shields.io/badge/Patreon-ZivDero-F96854?logo=patreon&logoColor=white" alt="Patreon"></a>
-</p>
+[Русский](#ru) · [English](#en) · [Разработчикам и ИИ / Developers & AI](#dev) · Linux ARM64
 
-# OpenTS
+<a id="ru"></a>
 
-> **Fork note / О форке.** This fork ports OpenTS to Linux and ARM handhelds (R36S, PortMaster). Start at [docs/port/README.md](docs/port/README.md) (English) or [docs/port/README.ru.md](docs/port/README.ru.md) (Русский). LLM agents: read [docs/port/LLM-GUIDE.md](docs/port/LLM-GUIDE.md). Этот форк переносит OpenTS на Linux и ARM-консоли.
+## Русский
 
-OpenTS is a community-led, open-source reconstruction of *Command & Conquer:
-Tiberian Sun*. Instead of patching or extending the retail executable, it
-rebuilds the engine as a standalone program.
+> **При разработке порта ориентировались на R36S.** Тесты проводили на **PowKiddy RGB20 Pro с Aurknix**. На самой R36S игру пока не проверяли.
 
-OpenTS gives equal weight to two goals: maintaining a playable engine and
-providing a capable platform for modding and engine development. Work on one
-goal should not come at the expense of the other.
+**[Скачать OpenTS для PortMaster · 20.12.2026](https://github.com/arslanov-studio/OpenTS/releases/download/portmaster-2026.12.20/OpenTS-aarch64-portmaster.zip)** · [Релиз](https://github.com/arslanov-studio/OpenTS/releases/tag/portmaster-2026.12.20) · [SHA-256](https://github.com/arslanov-studio/OpenTS/releases/download/portmaster-2026.12.20/SHA256SUMS.txt)
 
-OpenTS is:
+В архиве есть движок, лаунчер и раскладка геймпада. Нужны **свои файлы Tiberian Sun** и консоль с 64-битным Linux, [PortMaster](https://portmaster.games/), OpenGL ES 3.1 и glibc 2.35 или новее.
 
-- an independent, community-led source reconstruction targeting Tiberian Sun
-  2.03 Firestorm;
-- a playable engine based on Electronic Arts' GPL-released source for related
-  Command & Conquer games and Tiberian Sun-specific reverse engineering; and
-- the active base for maintenance, documentation, modernization, bug fixes,
-  and new modding capabilities.
+### Установка
 
-OpenTS is not:
+1. Распакуйте `OpenTS-aarch64-portmaster.zip` прямо в папку `ports` на карте памяти. Проверьте, что `OpenTS.sh` и папка `opents` лежат рядом.
+2. Создайте `ports/opents/gamedata/`. Скопируйте туда **содержимое** папки установленной игры, включая архивы `.mix`, файлы `.ini` и подпапки. Пример правильного пути — `ports/opents/gamedata/TIBSUN.MIX`.
+3. Обновите список игр или перезапустите оболочку. Откройте **Ports → OpenTS**. На экране **Press any button for settings** нажмите любую кнопку в течение двух секунд, иначе игра запустится автоматически.
+4. Для русской версии выберите **Game text → Cyrillic (1251)**. Оставьте **Game size → 640×480** и нажмите **Start**. Выбор кодировки влияет на отображение текста. Для перевода нужны русские файлы игры.
 
-- a remaster or remake;
-- an official Electronic Arts source release; or
-- a distribution of the original game assets.
+<img src="docs/port/launcher.svg" width="480" alt="Схема меню OpenTS. Для русской версии в строке Game text выбрано Cyrillic (1251), размер игры 640×480.">
 
-OpenTS is an independent community project and is not affiliated with or
-endorsed by Electronic Arts.
+В лаунчере **↑ ↓** выбирают строку, **← →** меняют значение, **A** подтверждает выбор, **B** возвращает из меню кнопок. В **Buttons…** можно переназначить кнопки. Если карта движется сама, увеличьте **Stick dead zone**.
 
-## Community
+### Управление в игре
 
-- Discord: <https://opents.net/discord>
-- Bug reports and proposals:
-  [GitHub issues](https://github.com/OpenTS-Developers/OpenTS/issues)
+| На консоли | По умолчанию |
+|---|---|
+| Левый стик | Двигать курсор |
+| Правый стик или крестовина | Прокручивать карту |
+| **A** | Левая кнопка мыши. Удерживайте и ведите курсор, чтобы выделить группу рамкой |
+| **B** | Правая кнопка мыши |
+| **X** / **Y** | Клавиши `S` / `G` |
+| **L1** / **R1** | `Ctrl` / `Shift` |
+| **L2** / **R2** | `X` / `Tab` |
+| **Start** / **Select** | `Enter` / `Esc` |
+| **L3** / **R3** | Свободны для назначения |
 
-## Downloads
+**Если игра не запускается**, проверьте, что архивы `.mix` или `.MIX` лежат прямо в `gamedata`. Откройте `ports/opents/log.txt` до следующего запуска. Если видите `could not be read completely`, заново скопируйте указанный файл.
 
-- **Releases** are the recommended builds. Every release on the
-  [releases page](https://github.com/OpenTS-Developers/OpenTS/releases) carries
-  a zip per platform, `OpenTS-<version>-Win32.zip` and
-  `OpenTS-<version>-x64.zip`, each containing `Game.exe`, `Language.dll`, and
-  `Game.pdb`. The 32-bit build runs on both 32-bit and 64-bit Windows and has
-  the longer runtime history; the 64-bit build runs on 64-bit Windows only.
-- **Nightly builds** are development snapshots from the
-  [Engine nightly](https://github.com/OpenTS-Developers/OpenTS/actions/workflows/engine-nightly.yml)
-  workflow. Download the latest one without a GitHub account through
-  [nightly.link](https://nightly.link/OpenTS-Developers/OpenTS/workflows/engine-nightly/main).
-  Nightlies contain the latest merged changes without release validation and
-  expire after 90 days.
+На PowKiddy проверили звук, ролики и первую миссию GDI до экрана результатов. Сохранение, загрузку и сетевую игру пока не проверяли. [Все настройки](docs/port/PORTMASTER.md#русский) · [Результаты тестов и ограничения](docs/port/README.ru.md)
 
-## Installing
+---
 
-1. Install Tiberian Sun from Command & Conquer The Ultimate Collection on
-   Steam or the EA App.
-2. Extract the release zip into the Tiberian Sun game directory.
-3. Run `Game.exe`.
+<a id="en"></a>
 
-OpenTS supports Windows 10 version 1903 (build 18362) and newer. Earlier
-Windows versions are untested and unsupported. Wine may work, but there is no
-supported native Linux build. The processor must support SSE4.1; see
-[Supported target](docs/BUILDING.md#supported-target).
+## English
 
-Keep a saved game with the platform that wrote it, and play a network game with
-peers on the same platform. The 32-bit and 64-bit builds write saves and
-network packets at their own pointer widths, and neither checks which platform
-produced what it is reading, so a mismatch surfaces as a failed load or a
-desync.
+> **The R36S was the reference device for this port.** Hardware testing took place on a **PowKiddy RGB20 Pro running Aurknix**. The R36S itself remains untested.
 
-OpenTS supplies the engine, not the game data: the installation above
-provides the original assets. There is no installer, and no extra runtime
-library or launch argument is required.
+**[Download OpenTS for PortMaster · 20 Dec 2026](https://github.com/arslanov-studio/OpenTS/releases/download/portmaster-2026.12.20/OpenTS-aarch64-portmaster.zip)** · [Release](https://github.com/arslanov-studio/OpenTS/releases/tag/portmaster-2026.12.20) · [SHA-256](https://github.com/arslanov-studio/OpenTS/releases/download/portmaster-2026.12.20/SHA256SUMS.txt)
 
-## Documentation
+The archive includes the engine, launcher and controller layout. You need **your own Tiberian Sun game files** and a handheld running ARM64 Linux with [PortMaster](https://portmaster.games/), OpenGL ES 3.1 and glibc 2.35 or later.
 
-The [OpenTS manual](https://opents-developers.github.io/OpenTS/) documents
-setup, runtime behavior, INI configuration, mapping, and source-level
-internals.
+### Installation
 
-## State and plans
+1. Extract `OpenTS-aarch64-portmaster.zip` directly into `ports` on the SD card. Keep `OpenTS.sh` and the `opents` folder side by side.
+2. Create `ports/opents/gamedata/`. Copy the **contents** of your installed game directory into it, including the `.mix` archives, `.ini` files and subfolders. Check for a path such as `ports/opents/gamedata/TIBSUN.MIX`.
+3. Refresh the game list or restart the frontend. Open **Ports → OpenTS**. When you see **Press any button for settings**, press a button within two seconds to open the launcher settings. Otherwise the game starts automatically.
+4. Start with **Game size → 640×480** and press **Start**. Leave **Game text** at **Western (1252)** for English files. The diagram shows **Cyrillic (1251)** for Russian files. This setting selects the text encoding.
 
-Release 0.1.0 runs the full Tiberian Sun 2.03 Firestorm game. The GDI, Nod,
-and Firestorm campaigns, skirmish, and save/load have received full
-play-through testing. LAN multiplayer has had more limited testing. No
-user-visible regression from the original game is currently known. The
-renderer uses
-[bgfx](https://github.com/bkaradzic/bgfx) and supports modern resolutions
-through 4K, including ultrawide.
+<img src="docs/port/launcher.svg" width="480" alt="OpenTS launcher diagram showing the Cyrillic (1251) option for Russian game files and a game size of 640×480.">
 
-The first of the project's three development milestones is the current focus:
+In the launcher, **↑ ↓** select a row, **← →** change a value, **A** confirms and **B** returns from button settings. Open **Buttons…** to remap the controls. Increase **Stick dead zone** if the map scrolls on its own.
 
-1. CnCNet and CnCNet client support, including porting the parts of
-   [ts-patches](https://github.com/CnCNet/ts-patches) this requires.
-2. Feature parity with
-   [Vinifera](https://github.com/Vinifera-Developers/Vinifera) and the rest
-   of ts-patches.
-3. Extending Tiberian Sun with new features, striving toward feature parity
-   with Red Alert 2 and Yuri's Revenge, and growing engine capabilities that
-   match or exceed the popular Yuri's Revenge engine extensions.
+### In-game controls
 
-Alongside these goals, the engine is modernized incrementally toward an
-entity-component architecture, and new development is shaped so that
-migration stays possible. [Project direction](docs/DIRECTION.md) explains the
-reasoning.
+| Control | Default action |
+|---|---|
+| Left stick | Move the pointer |
+| Right stick or D-pad | Scroll the map |
+| **A** | Left click. Hold and drag to select a group of units |
+| **B** | Right click |
+| **X** / **Y** | `S` / `G` |
+| **L1** / **R1** | `Ctrl` / `Shift` |
+| **L2** / **R2** | `X` / `Tab` |
+| **Start** / **Select** | `Enter` / `Esc` |
+| **L3** / **R3** | Unassigned |
 
-## Building
+**If the game fails to start**, check for `.mix` or `.MIX` files directly inside `gamedata`. Read `ports/opents/log.txt` before the next launch overwrites it. If you see `could not be read completely`, copy the named file again.
 
-OpenTS builds for 32-bit and 64-bit Windows with Visual Studio 2022 and CMake.
-[Building OpenTS](docs/BUILDING.md) documents the exact requirements,
-commands, and outputs.
+Handheld testing covered sound, movies and the first GDI mission through the score screen. Save, load and multiplayer remain untested. [Launcher settings](docs/port/PORTMASTER.md#english) · [Test results and limitations](docs/port/README.md)
 
-## Contributing
+---
 
-Bug reports, proposals, documentation improvements, and focused pull requests
-are welcome. Review capacity is limited, so discuss non-trivial work with the
-maintainers before implementing it. [CONTRIBUTING.md](CONTRIBUTING.md)
-explains the current priorities and review policy; source conventions are in
-[Style](docs/STYLE.md).
+<a id="dev"></a>
 
-## Origins
+## Разработчикам и ИИ / Developers & AI
 
-OpenTS continues the community reconstruction preserved in the
-[TibSun archive](https://github.com/OpenTS-Developers/TibSun), built from
-Electronic Arts' published source for related Command & Conquer games and
-completed through reverse engineering against the original executable.
-[History](docs/HISTORY.md) records the reconstruction's lineage and methods.
+- **[Руководство для ИИ / LLM guide](docs/port/LLM-GUIDE.md)** · [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md)
+- [Сборка и устройство порта](docs/port/README.ru.md) · [Build and architecture](docs/port/README.md) · [План / Roadmap](docs/port/ROADMAP.md)
+- [Linux port #17](https://github.com/arslanov-studio/OpenTS/actions/runs/50617856610) · [Исходники релиза / Release source](https://github.com/arslanov-studio/OpenTS/tree/42fea733ff7e0f246c2c36fdd6850620d4c69585) · [CI](.github/workflows/linux.yml)
 
-## License and acknowledgements
+[arslanov-studio](https://github.com/arslanov-studio) maintains this independent Linux port of [OpenTS](https://github.com/OpenTS-Developers/OpenTS). This project is unaffiliated with Electronic Arts.
 
-OpenTS is licensed under the GNU General Public License, version 3 or later.
-Material derived from Electronic Arts source remains subject to the additional
-GPL Section 7 terms in [LICENSE.md](LICENSE.md).
-[Third-party notices](THIRD_PARTY_NOTICES.md) identify bundled dependencies
-and their licenses.
-
-[ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md) thanks the people, projects, and
-communities whose work made OpenTS possible.
+[GPL-3.0-or-later and additional Section 7 terms](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Acknowledgements](ACKNOWLEDGEMENTS.md)

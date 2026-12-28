@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" role="img" aria-labelledby="title">
+  <title id="title">OpenTS settings · Cyrillic (1251) · 640x480</title>
+  <rect width="640" height="480" fill="#04101c"/>
+  <rect x="8" y="220" width="624" height="24" fill="#185828"/>
+  <g font-family="DejaVu Sans Mono,monospace" font-size="22" fill="#aadcaa" xml:space="preserve">
+    <text x="16" y="34" fill="#ffa020">OpenTS settings</text>
+    <text x="48" y="72">Play</text>
+    <text x="48" y="100">Pointer       Left stick</text>
+    <text x="48" y="128">Map scroll    Right stick + D-pad</text>
+    <text x="48" y="156">Pointer speed 10</text>
+    <text x="48" y="184">Stick dead zone 6000</text>
+    <text x="48" y="212">Buttons...</text>
+    <text x="20" y="240" fill="white">&lt; Game text     Cyrillic (1251) &gt;</text>
+    <text x="48" y="268">Game size     640x480</text>
+    <text x="48" y="296">Start delay   2 s</text>
+    <text x="48" y="324">Restore defaults</text>
+    <text x="48" y="352">Quit</text>
+    <g fill="#8ca0b4">
+      <text x="16" y="432">Up/Down: select   Left/Right: change</text>
+      <text x="16" y="456">A: ok   B: back   Start: play</text>
+    </g>
+    <text x="16" y="478" fill="#78dc78">Saved</text>
+  </g>
+</svg>

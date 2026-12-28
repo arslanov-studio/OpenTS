@@ -10,7 +10,7 @@ The package is `OpenTS.sh` plus the `opents` folder. CI stages it in the `OpenTS
 
 1. Copy `OpenTS.sh` into the ports folder of the handheld (for example `/roms/ports/`).
 2. Copy the `opents` folder beside it. It must contain `Game`, `OpenTSLauncher`, `ui/`, `port.json` and `opents.gptk`.
-3. Create `opents/gamedata/` and copy the Tiberian Sun files into it: the `.mix` archives, `.ini` files and the rest of the game folder. Upper and lower case in file names do not matter.
+3. Create `opents/gamedata/` and copy the Tiberian Sun files into it: the `.mix` archives, `.ini` files and the rest of the game folder. Keep at least one archive directly in `gamedata` with a `.mix` or `.MIX` extension so the launch script can find it.
 4. Restart the front end and start **OpenTS** from the Ports list.
 
 The script stops with a message in `log.txt` when `gamedata` holds no `.mix` file. If the game stops at start-up after you copied the files again, check the copy first: a file that was cut short makes the log say `could not be read completely`.
@@ -62,7 +62,7 @@ gptokeyb ignores `mouse_scale` when `deadzone_mode` is set. The pointer speed th
 
 1. Скопируйте `OpenTS.sh` в папку ports на консоли (например, `/roms/ports/`).
 2. Рядом скопируйте папку `opents`. В ней должны быть `Game`, `OpenTSLauncher`, `ui/`, `port.json` и `opents.gptk`.
-3. Создайте `opents/gamedata/` и скопируйте в неё файлы Tiberian Sun: архивы `.mix`, файлы `.ini` и остальное из папки игры. Регистр букв в именах файлов не важен.
+3. Создайте `opents/gamedata/` и скопируйте в неё файлы Tiberian Sun: архивы `.mix`, файлы `.ini` и остальное из папки игры. Скрипт запуска ищет прямо в `gamedata` хотя бы один архив с расширением `.mix` или `.MIX`.
 4. Перезапустите оболочку и запустите **OpenTS** из списка Ports.
 
 Если в `gamedata` нет ни одного файла `.mix`, скрипт останавливается и пишет причину в `log.txt`. Если после повторного копирования игра останавливается при старте, сначала проверьте копирование: обрезанный файл попадает в лог как `could not be read completely`.
