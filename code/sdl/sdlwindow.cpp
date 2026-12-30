@@ -745,11 +745,11 @@ bool Main_Window_Cursor_Position(int & x, int & y)
 void Main_Window_Warp_Cursor(int x, int y)
 {
 	if (_Window != nullptr) {
-		float const density = Pixel_Density();
 #ifdef OPENTS_KITKAT
 		AndroidX = x;
 		AndroidY = y;
 #else
+		float const density = Pixel_Density();
 		SDL_WarpMouseInWindow(_Window, (float)x / density, (float)y / density);
 #endif
 	}

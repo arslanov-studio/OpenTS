@@ -1,3 +1,15 @@
+# OpenTS · Android 4.4 · ARMv7
+
+**Экспериментальная ветка.** Сборка APK и запуск на Android пока не подтверждены.
+В исходниках есть сенсорное управление и настройка геймпада. Звук пока отключён.
+
+**[Установка, управление и сборка / Android guide](port/android/README.md)** · [GitHub Actions](https://github.com/arslanov-studio/OpenTS/actions?query=branch%3Aandroid-4.4)
+
+This branch targets Android 4.4 (API 19) on 32-bit ARMv7. APK and device tests
+are pending. The download and test results below apply to the Linux port only.
+
+---
+
 # OpenTS · Command & Conquer: Tiberian Sun · R36S / PortMaster
 
 [Русский](#ru) · [English](#en) · [Разработчикам и ИИ / Developers & AI](#dev) · Linux ARM64

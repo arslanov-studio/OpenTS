@@ -4,13 +4,14 @@ package studio.arslanov.opents;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.graphics.*;
+import android.hardware.input.InputManager;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
 import java.io.File;
 import static android.view.MotionEvent.*;
 
-public final class OpenTS extends Activity {
+public final class OpenTS extends Activity implements InputManager.InputDeviceListener {
     private static final String[] NAMES = {"A","B","X","Y","L1","R1","L2","R2","L3","R3","Start","Select"};
     private static final int[] BUTTONS = {KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X,
         KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2,
@@ -144,7 +145,15 @@ public final class OpenTS extends Activity {
         screen.resumeGame();
     }
 
+    public void onInputDeviceRemoved(int deviceId) {
+        if (screen != null) screen.reset();
+    }
+
+    public void onInputDeviceAdded(int deviceId) { }
+    public void onInputDeviceChanged(int deviceId) { }
+
     protected void onPause() {
+        ((InputManager)getSystemService(INPUT_SERVICE)).unregisterInputDeviceListener(this);
         foreground = false;
         if (screen != null) {
             screen.reset();
@@ -155,6 +164,7 @@ public final class OpenTS extends Activity {
 
     protected void onResume() {
         super.onResume();
+        ((InputManager)getSystemService(INPUT_SERVICE)).registerInputDeviceListener(this, null);
         foreground = true;
         if (screen != null) screen.resumeGame();
     }
@@ -169,6 +179,10 @@ public final class OpenTS extends Activity {
 
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (screen != null) {
+            if (event.getKeyCode() == KeyEvent.KEYCODE_MENU) {
+                if (event.getAction() == KeyEvent.ACTION_UP) screen.confirmExit();
+                return true;
+            }
             for (int i = 0; i < BUTTONS.length; ++i) {
                 if (event.getKeyCode() != BUTTONS[i]) continue;
                 int action = i < 12 ? screen.pad.mapping[i] : i == 16 ? 4 : i - 1;

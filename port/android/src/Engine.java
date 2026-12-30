@@ -103,7 +103,7 @@ final class Engine extends Thread implements Controls.Sink {
             commands.start();
             DataInputStream frames = new DataInputStream(p.getInputStream());
             byte[] pixels = new byte[640 * 480 * 2];
-            ByteBuffer buffer = ByteBuffer.wrap(pixels);
+            java.nio.Buffer buffer = ByteBuffer.wrap(pixels);
             try {
                 while (!closed) {
                     frames.readFully(pixels);

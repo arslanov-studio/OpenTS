@@ -267,7 +267,9 @@ message(STATUS "${PROJECT_NAME}: Applying linker options...")
 target_link_libraries(OpenTS PRIVATE
     VQALib
 
-    $<$<NOT:$<BOOL:${OPENTS_KITKAT}>>:bgfx bx bimg>
+    $<$<NOT:$<BOOL:${OPENTS_KITKAT}>>:bgfx>
+    $<$<NOT:$<BOOL:${OPENTS_KITKAT}>>:bx>
+    $<$<NOT:$<BOOL:${OPENTS_KITKAT}>>:bimg>
     opents_miniz
     miniaudio
     lzo
