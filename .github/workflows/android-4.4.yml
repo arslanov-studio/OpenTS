@@ -17,6 +17,10 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+      - name: Check controls
+        run: |
+          javac --release 8 -encoding UTF-8 -d /tmp/controls port/android/src/Controls.java port/android/tests/ControlsTest.java
+          java -ea -cp /tmp/controls studio.arslanov.opents.ControlsTest
       - name: Install ARMv7 cross compiler
         run: |
           sudo apt-get update -qq
@@ -35,3 +39,14 @@ jobs:
           cmake --build build --target OpenTS --parallel 4 -- -k 8
           arm-linux-gnueabihf-strip build/bin/Game
           file build/bin/Game | grep 'ARM.*statically linked'
+      - name: Build and verify the test APK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          bash port/android/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenTS-Android44-armv7-test
+          path: |
+            build/kitkat/*.apk
+            build/kitkat/SHA256SUMS.txt
+          if-no-files-found: error

@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="studio.arslanov.opents" android:versionCode="1" android:versionName="0.1-test">
+    <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="28" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.gamepad" android:required="false" />
+    <application android:allowBackup="false" android:label="OpenTS ARMv7"
+        android:theme="@android:style/Theme.Holo.NoActionBar.Fullscreen">
+        <activity android:name=".OpenTS" android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
