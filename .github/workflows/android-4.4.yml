@@ -43,6 +43,14 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           bash port/android/package.sh
+          cd build/kitkat
+          sha256sum --check SHA256SUMS.txt
+          apk=OpenTS-Android44-armv7-test.apk
+          unzip -p "$apk" assets/Game | cmp - ../bin/Game
+          unzip -Z1 "$apk" > entries.txt
+          grep -Fx classes.dex entries.txt
+          grep -q "^assets/ui/" entries.txt
+          cat SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: OpenTS-Android44-armv7-test
