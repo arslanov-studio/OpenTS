@@ -27,9 +27,12 @@ jobs:
           javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID_HOME/platforms/android-35/android.jar" \
             -d /tmp/launcher port/android/src/*.java
       - name: Install ARMv7 cross compiler
-        timeout-minutes: 5
         run: |
-          opts=(-o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20)
+          sources="$RUNNER_TEMP/armv7.list"
+          for suite in noble noble-updates noble-security; do
+            echo "deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu/ $suite main universe" >> "$sources"
+          done
+          opts=(-o Dir::Etc::sourcelist="$sources" -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 -o Acquire::https::Timeout=45)
           sudo apt-get "${opts[@]}" update -qq
           sudo apt-get "${opts[@]}" install -y --no-install-recommends clang-18 g++-arm-linux-gnueabihf ninja-build qemu-user
       - name: Verify static C++20 runtime
