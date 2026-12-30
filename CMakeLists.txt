@@ -32,6 +32,13 @@ option(OPENTS_DESKTOP_TESTS "Register the tests that need an otherwise idle desk
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 
+option(OPENTS_KITKAT "Build the private ARMv7 process for Android 4.4" OFF)
+if(OPENTS_KITKAT)
+    set(OPENTS_EXPERIMENTAL_LINUX ON)
+    set(OPENTS_LINUX_GLES OFF)
+    set(BUILD_SHARED_LIBS OFF)
+endif()
+
 if(OPENTS_EXPERIMENTAL_LINUX)
     if(NOT UNIX OR APPLE)
         message(FATAL_ERROR "OPENTS_EXPERIMENTAL_LINUX requires a Linux host or sysroot.")
@@ -118,6 +125,9 @@ add_custom_target(OpenTSBuildStamp ALL
 
 add_subdirectory(thirdparty)
 add_subdirectory(code)
+if(OPENTS_KITKAT)
+    return()
+endif()
 if(NOT OPENTS_EXPERIMENTAL_LINUX)
     add_subdirectory(code/language)
 else()

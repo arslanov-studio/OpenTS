@@ -26,3 +26,12 @@ jobs:
           printf '%s\n' '#include <format>' '#include <cstdio>' 'int main() { puts(std::format("ARM {} bit", 8*sizeof(void*)).c_str()); return sizeof(void*) != 4; }' > /tmp/check.cpp
           clang++-18 --target=arm-linux-gnueabihf -march=armv7-a -mfpu=vfpv3-d16 -std=c++20 -static -no-pie /tmp/check.cpp -o /tmp/check
           qemu-arm /tmp/check
+      - name: Configure the engine
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=port/android/armv7.cmake -DOPENTS_KITKAT=ON
+      - name: Compile OpenTS
+        run: |
+          cmake --build build --target OpenTS --parallel 4 -- -k 8
+          arm-linux-gnueabihf-strip build/bin/Game
+          file build/bin/Game | grep 'ARM.*statically linked'

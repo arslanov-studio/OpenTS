@@ -23,6 +23,11 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
+#ifdef OPENTS_KITKAT
+#include <cerrno>
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -231,6 +236,11 @@ void Handle_SDL_Event(SDL_Event const & sdlevent)
 }
 
 
+#ifdef OPENTS_KITKAT
+#include "input.inc"
+#endif
+
+
 bool Watched(Uint32 type)
 {
 	return(type == SDL_EVENT_WINDOW_EXPOSED || type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED);
@@ -385,6 +395,11 @@ bool Main_Window_Create(bool windowed, int width, int height, MainWindowIcon con
 		return(false);
 	}
 
+#ifdef OPENTS_KITKAT
+	windowed = true;
+	width = 640;
+	height = 480;
+#endif
 	SDL_WindowFlags flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
 	flags |= windowed ? SDL_WINDOW_RESIZABLE : SDL_WINDOW_FULLSCREEN;
 #ifdef OPENTS_LINUX_GLES
@@ -478,6 +493,10 @@ void * Main_Window_Handle(void)
 NativeWindow Main_Window_Native(void)
 {
 	NativeWindow window = { NATIVE_WINDOW_DEFAULT, nullptr, nullptr };
+#ifdef OPENTS_KITKAT
+	window.Handle = _Window;
+	return(window);
+#endif
 #ifdef OPENTS_LINUX_GLES
 	if (_Window != nullptr) {
 		if (_GLContext == nullptr) {
@@ -623,6 +642,9 @@ void Main_Window_Pump_Events(void)
 		return;
 	}
 
+#ifdef OPENTS_KITKAT
+	Pump_Android_Input();
+#endif
 	SDL_Event sdlevent;
 	while (SDL_PollEvent(&sdlevent)) {
 		if (!Watched(sdlevent.type)) {
@@ -689,7 +711,11 @@ bool Main_Window_Cursor_Position(int & x, int & y)
 		return(false);
 	}
 
-#ifdef OPENTS_LINUX
+#ifdef OPENTS_KITKAT
+	x = AndroidX;
+	y = AndroidY;
+	return(true);
+#elif defined(OPENTS_LINUX)
 	// Wayland reports (0,0) from the global query while the window has no pointer focus, which the
 	// game reads as the cursor sitting in the top-left corner. The window query keeps its last position.
 	float localx = 0.0f;
@@ -720,7 +746,12 @@ void Main_Window_Warp_Cursor(int x, int y)
 {
 	if (_Window != nullptr) {
 		float const density = Pixel_Density();
+#ifdef OPENTS_KITKAT
+		AndroidX = x;
+		AndroidY = y;
+#else
 		SDL_WarpMouseInWindow(_Window, (float)x / density, (float)y / density);
+#endif
 	}
 }
 
@@ -729,7 +760,11 @@ void Main_Window_Warp_Cursor(int x, int y)
 // The global query reports no buttons on Wayland while the window has no pointer focus.
 static SDL_MouseButtonFlags Mouse_Buttons(void)
 {
+#ifdef OPENTS_KITKAT
+	return(AndroidButtons);
+#else
 	return(SDL_GetMouseState(nullptr, nullptr));
+#endif
 }
 #else
 static SDL_MouseButtonFlags Mouse_Buttons(void)

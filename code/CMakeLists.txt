@@ -55,6 +55,12 @@ endforeach()
 message(STATUS "${PROJECT_NAME}: Creating '${PROJECT_NAME}' executable...")
 
 if(OPENTS_EXPERIMENTAL_LINUX)
+    if(OPENTS_KITKAT)
+        list(REMOVE_ITEM OPENTS_SRC
+            "${CMAKE_CURRENT_SOURCE_DIR}/bgfxbackend.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/ui/rml/rmlrender.cpp")
+        list(APPEND OPENTS_SRC "${CMAKE_SOURCE_DIR}/port/android/display.cpp")
+    endif()
     add_executable(OpenTS ${OPENTS_SRC})
 else()
     add_executable(OpenTS WIN32 ${OPENTS_SRC})
@@ -261,9 +267,7 @@ message(STATUS "${PROJECT_NAME}: Applying linker options...")
 target_link_libraries(OpenTS PRIVATE
     VQALib
 
-    bgfx
-    bx
-    bimg
+    $<$<NOT:$<BOOL:${OPENTS_KITKAT}>>:bgfx bx bimg>
     opents_miniz
     miniaudio
     lzo
@@ -274,6 +278,12 @@ target_link_libraries(OpenTS PRIVATE
     $<$<NOT:$<BOOL:${OPENTS_EXPERIMENTAL_LINUX}>>:comctl32 dbghelp iphlpapi psapi version winmm ws2_32 kernel32 user32 gdi32 winspool comdlg32 advapi32 shell32 odbc32 odbccp32>
     $<$<BOOL:${OPENTS_EXPERIMENTAL_LINUX}>:pthread dl m>
 )
+
+if(OPENTS_KITKAT)
+    target_compile_definitions(OpenTS PRIVATE OPENTS_KITKAT)
+    target_include_directories(OpenTS PRIVATE "${CMAKE_SOURCE_DIR}/port/android")
+    target_link_libraries(OpenTS PRIVATE atomic)
+endif()
 
 if(MSVC)
     target_link_options(OpenTS PRIVATE

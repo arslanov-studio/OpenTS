@@ -55,6 +55,20 @@ foreach(dependency bx bimg bgfx)
     )
 endforeach()
 
+if(OPENTS_KITKAT)
+    # The PNG and replay readers only need the bundled miniz and stb sources.
+    FetchContent_GetProperties(bimg)
+    if(NOT bimg_POPULATED)
+        cmake_policy(PUSH)
+        if(POLICY CMP0169)
+            cmake_policy(SET CMP0169 OLD)
+        endif()
+        FetchContent_Populate(bimg)
+        cmake_policy(POP)
+    endif()
+    set(OPENTS_BIMG_DIR "${bimg_SOURCE_DIR}")
+    set(OPENTS_BIMG_DIR "${bimg_SOURCE_DIR}" PARENT_SCOPE)
+else()
 add_subdirectory(bgfx.cmake)
 
 if(OPENTS_EXPERIMENTAL_LINUX AND OPENTS_LINUX_GLES)
@@ -79,12 +93,16 @@ foreach(dependency BGFX BX BIMG)
     set(OPENTS_${dependency}_DIR "${OPENTS_${dependency}_DIR}" PARENT_SCOPE)
 endforeach()
 
+endif()
+
 set(MINIZ_ROOT "${OPENTS_BIMG_DIR}/3rdparty/tinyexr/deps")
 add_library(opents_miniz STATIC "${MINIZ_ROOT}/miniz/miniz.c")
 target_include_directories(opents_miniz PUBLIC "${MINIZ_ROOT}")
 
 # These libraries support the disabled texture tools and are not linked into OpenTS.
-set_target_properties(bimg_decode bimg_encode PROPERTIES EXCLUDE_FROM_ALL TRUE)
+if(NOT OPENTS_KITKAT)
+    set_target_properties(bimg_decode bimg_encode PROPERTIES EXCLUDE_FROM_ALL TRUE)
+endif()
 
 if(OPENTS_EXPERIMENTAL_CLANG_CL AND CMAKE_SIZEOF_VOID_P EQUAL 4)
     # bx treats Clang with the MSVC CRT like a non-x86 compiler and erases
@@ -127,7 +145,9 @@ target_compile_definitions(miniaudio PUBLIC
     MA_NO_ENCODING
 )
 
-if(WIN32)
+if(OPENTS_KITKAT)
+    target_compile_definitions(miniaudio PUBLIC MA_ENABLE_ONLY_SPECIFIC_BACKENDS MA_ENABLE_NULL)
+elseif(WIN32)
     # Backends are loaded at run time, so no import library is needed for them.
     target_compile_definitions(miniaudio PUBLIC
         MA_ENABLE_ONLY_SPECIFIC_BACKENDS
@@ -298,7 +318,14 @@ set(SDL_OPENGLES OFF CACHE BOOL "" FORCE)
 set(SDL_VULKAN OFF CACHE BOOL "" FORCE)
 set(SDL_OFFSCREEN OFF CACHE BOOL "" FORCE)
 
-if(OPENTS_EXPERIMENTAL_LINUX)
+if(OPENTS_KITKAT)
+    foreach(driver X11 WAYLAND KMSDRM LIBUDEV DBUS IBUS FCITX)
+        set(SDL_${driver} OFF CACHE BOOL "" FORCE)
+    endforeach()
+    set(SDL_UNIX_CONSOLE_BUILD ON CACHE BOOL "" FORCE)
+    set(SDL_DUMMYVIDEO ON CACHE BOOL "" FORCE)
+    set(SDL_RENDER ON CACHE BOOL "" FORCE)
+elseif(OPENTS_EXPERIMENTAL_LINUX)
     # Handhelds without X11 or Wayland draw through KMS/DRM and EGL with OpenGL ES.
     set(SDL_OPENGLES ON CACHE BOOL "" FORCE)
     set(SDL_KMSDRM ON CACHE BOOL "" FORCE)
