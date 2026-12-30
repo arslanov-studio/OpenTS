@@ -1,12 +1,14 @@
 # OpenTS · Android 4.4 · ARMv7
 
-**Экспериментальная ветка.** Сборка APK и запуск на Android пока не подтверждены.
-В исходниках есть сенсорное управление и настройка геймпада. Звук пока отключён.
+**[Скачать архив с тестовым APK · сборка №4](https://github.com/arslanov-studio/OpenTS/actions/runs/52758274652/artifacts/18244781196)**
+
+Сборка прошла проверку подписи для Android 4.4. На устройстве запуск пока не проверяли.
+Есть сенсорное управление и настройка геймпада. Звук отключён.
 
 **[Установка, управление и сборка / Android guide](port/android/README.md)** · [GitHub Actions](https://github.com/arslanov-studio/OpenTS/actions?query=branch%3Aandroid-4.4)
 
-This branch targets Android 4.4 (API 19) on 32-bit ARMv7. APK and device tests
-are pending. The download and test results below apply to the Linux port only.
+This branch targets Android 4.4 (API 19) on 32-bit ARMv7. [Build 4](https://github.com/arslanov-studio/OpenTS/actions/runs/52758274652)
+produced a signed test APK. Device testing is pending. The PortMaster package below is for Linux.
 
 ---
 

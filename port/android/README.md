@@ -2,18 +2,20 @@
 
 This experimental target uses the Linux port from `arslanov-studio/OpenTS` at
 `007b8634`. The Android app runs the engine locally. No PC, root or network
-connection is part of the design. **An APK build and a real KitKat launch
-still need verification.** The PortMaster test results apply only to Linux.
+connection is part of the design. [Build 4](https://github.com/arslanov-studio/OpenTS/actions/runs/52758274652)
+compiled commit `b4956314`, passed the controls test and verified the APK signature
+for API 19. **Launch on Android hardware remains unverified.** The PortMaster test results apply only to Linux.
 
 ## Что понадобится
 
 Нужны Android 4.4 (API 19), процессор ARMv7 с VFPv3-D16 и свои файлы
-Tiberian Sun. Совместимость с конкретной прошивкой зависит от ядра и
+Tiberian Sun. В заголовке бинарного файла указаны Linux 3.2 и NEON.
+На устройствах без NEON совместимость неизвестна. Совместимость с конкретной прошивкой зависит от ядра и
 возможности запустить движок из внутренней папки приложения. Пока нет
 звука. Возможны ошибки отрисовки меню. Скорость на устройстве неизвестна.
 
-1. После успешной [сборки ветки](https://github.com/arslanov-studio/OpenTS/actions?query=branch%3Aandroid-4.4)
-   скачайте архив `OpenTS-Android44-armv7-test`, распакуйте и установите APK.
+1. Скачайте [архив сборки №4](https://github.com/arslanov-studio/OpenTS/actions/runs/52758274652/artifacts/18244781196), распакуйте и установите APK.
+   Для скачивания может потребоваться вход в GitHub. Срок хранения архива — до 30 марта 2027 года.
 2. Откройте **OpenTS ARMv7**. Скопируйте содержимое папки игры в каталог,
    который приложение покажет на первом экране. Пример пути во внутренней памяти
    — `Android/data/studio.arslanov.opents/files/gamedata/TIBSUN.MIX`.
