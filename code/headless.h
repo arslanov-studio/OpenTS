@@ -10,7 +10,9 @@
 
 #pragma once
 
+#ifndef OPENTS_LINUX
 #include <sal.h>
+#endif
 
 
 // Runs one task in place of the menu and exits with its result, showing no dialog or console
